@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit User - {{ user.fullName }}{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-background py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="flex items-center gap-4 mb-4">
+                <a href="{{ path('app_user_show', {'id': user.id}) }}" 
+                   class="btn-secondary flex items-center gap-2">
+                    <ion-icon name="arrow-back-outline"></ion-icon>
+                    Back to User
+                </a>
+            </div>
+            <h1 class="text-xl font-bold text-dark-forest-green mb-2">Edit User</h1>
+            <p class="text-sm text-light-gray">Update user account information</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Edit Form -->
+            <div class="lg:col-span-2">
+                <div class="card">
+                    <div class="card-header bg-gradient-to-r from-bright-green to-dark-forest-green">
+                        <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <ion-icon name="create-outline" class="text-sm"></ion-icon>
+                            Edit User Information
+                        </h2>
+                    </div>
+                    <div class="card-body">
+                        {{ include('user/_form.html.twig', {'button_label': 'Update User', 'is_edit': true}) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Sidebar -->
+            <div class="lg:col-span-1">
+                <div class="card">
+                    <div class="card-header bg-gradient-to-r from-gray-600 to-gray-700">
+                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <ion-icon name="settings-outline" class="text-sm"></ion-icon>
+                            Actions
+                        </h3>
+                    </div>
+                    <div class="card-body space-y-4">
+                        <a href="{{ path('app_user_show', {'id': user.id}) }}" 
+                           class="btn-secondary w-full flex items-center justify-center gap-2 text-sm">
+                            <ion-icon name="eye-outline" class="text-sm"></ion-icon>
+                            View User
+                        </a>
+                        
+                        <a href="{{ path('app_user_index') }}" 
+                           class="btn-secondary w-full flex items-center justify-center gap-2 text-sm">
+                            <ion-icon name="list-outline" class="text-sm"></ion-icon>
+                            View All Users
+                        </a>
+
+                        <div class="border-t border-gray-200 pt-4">
+                            <h4 class="text-xs font-medium text-gray-900 mb-3">Danger Zone</h4>
+                            <button onclick="confirmDelete({{ user.id }})" 
+                                    class="btn-danger w-full flex items-center justify-center gap-2 text-sm">
+                                <ion-icon name="trash-outline" class="text-sm"></ion-icon>
+                                Delete User
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current User Info -->
+                <div class="card mt-6">
+                    <div class="card-header bg-gradient-to-r from-blue-500 to-blue-600">
+                        <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                            <ion-icon name="information-circle-outline" class="text-sm"></ion-icon>
+                            Current User
+                        </h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="space-y-4">
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-bright-green">{{ user.fullName }}</div>
+                                <div class="text-xs text-gray-500">Full Name</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-bright-green">{{ user.email }}</div>
+                                <div class="text-xs text-gray-500">Email Address</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-lg font-bold text-bright-green">
+                                    {{ user.isActive ? 'Active' : 'Inactive' }}
+                                </div>
+                                <div class="text-xs text-gray-500">Account Status</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full hidden z-50">
+    <div class="relative top-20 mx-auto p-5 border w-96 shadow-lg rounded-md bg-white">
+        <div class="mt-3 text-center">
+            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100">
+                <ion-icon name="warning-outline" class="h-6 w-6 text-red-600"></ion-icon>
+            </div>
+            <h3 class="text-lg font-medium text-gray-900 mt-2">Delete User</h3>
+            <div class="mt-2 px-7 py-3">
+                <p class="text-sm text-gray-500">Are you sure you want to delete this user? This action cannot be undone.</p>
+            </div>
+            <div class="items-center px-4 py-3">
+                <form id="deleteForm" method="post" action="">
+                    <input type="hidden" name="_token" value="{{ csrf_token('delete') }}">
+                    <div class="flex gap-3 justify-center">
+                        <button type="button" onclick="closeDeleteModal()" 
+                                class="btn-secondary px-4 py-2 text-sm">
+                            Cancel
+                        </button>
+                        <button type="submit" 
+                                class="btn-danger px-4 py-2 text-sm">
+                            Delete
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Delete confirmation
+function confirmDelete(userId) {
+    const modal = document.getElementById('deleteModal');
+    const form = document.getElementById('deleteForm');
+    form.action = '/admin/users/' + userId;
+    modal.classList.remove('hidden');
+}
+
+function closeDeleteModal() {
+    const modal = document.getElementById('deleteModal');
+    modal.classList.add('hidden');
+}
+
+// Close modal when clicking outside
+document.getElementById('deleteModal').addEventListener('click', function(e) {
+    if (e.target === this) {
+        closeDeleteModal();
+    }
+});
+</script>
+{% endblock %}

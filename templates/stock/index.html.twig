@@ -1,0 +1,199 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stock Management{% endblock %}
+
+{% block body %}
+<div class="min-h-screen bg-background py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Header Section -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-xl font-bold text-dark-forest-green mb-2">Stock Management</h1>
+                    <p class="text-sm text-light-gray">Manage your inventory and stock levels</p>
+                </div>
+                <a href="{{ path('app_stock_new') }}" 
+                   class="btn-primary flex items-center gap-2 px-6 py-3 rounded-lg font-medium transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl">
+                    <ion-icon name="add-outline" class="text-xl"></ion-icon>
+                    Add New Stock
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="card hover:shadow-lg transition-all duration-300">
+                <div class="card-body text-center">
+                    <div class="text-3xl font-bold text-bright-green mb-2">{{ stocks|length }}</div>
+                    <div class="text-xs text-light-gray">Total Stock Entries</div>
+                </div>
+            </div>
+            <div class="card hover:shadow-lg transition-all duration-300">
+                <div class="card-body text-center">
+                    <div class="text-3xl font-bold text-bright-green mb-2">
+                        {{ stocks|reduce((sum, stock) => sum + stock.Quantity, 0) }}
+                    </div>
+                    <div class="text-xs text-light-gray">Total Quantity</div>
+                </div>
+            </div>
+            <div class="card hover:shadow-lg transition-all duration-300">
+                <div class="card-body text-center">
+                    <div class="text-3xl font-bold text-bright-green mb-2">
+                        {% if stocks|length > 0 %}
+                            {{ (stocks|reduce((sum, stock) => sum + stock.Quantity, 0) / stocks|length)|round }}
+                        {% else %}
+                            0
+                        {% endif %}
+                    </div>
+                    <div class="text-xs text-light-gray">Average Quantity</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock Table -->
+        <div class="card overflow-hidden">
+            <div class="card-header bg-gradient-to-r from-bright-green to-dark-forest-green">
+                <h2 class="text-lg font-semibold text-white flex items-center gap-2">
+                    <ion-icon name="cube-outline" class="text-lg"></ion-icon>
+                    Stock Inventory
+                </h2>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Products</th>
+                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+            </tr>
+        </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+        {% for stock in stocks %}
+                            <tr class="hover:bg-gray-50 transition-colors duration-200">
+                                <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">
+                                    #{{ stock.id }}
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    <div class="flex items-center">
+                                        <div class="text-sm font-medium text-gray-900">{{ stock.Quantity }}</div>
+                                        <div class="ml-2 inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                            units
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">
+                                    <div class="flex items-center gap-2">
+                                        <ion-icon name="cube-outline" class="text-gray-400"></ion-icon>
+                                        {{ stock.products|length }} products
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap text-sm font-medium">
+                                    <div class="flex items-center gap-2">
+                                        <a href="{{ path('app_stock_show', {'id': stock.id}) }}" 
+                                           class="text-bright-green hover:text-dark-forest-green transition-colors duration-200 flex items-center gap-1 text-xs">
+                                            <ion-icon name="eye-outline" class="text-xs"></ion-icon>
+                                            View
+                                        </a>
+                                        <a href="{{ path('app_stock_edit', {'id': stock.id}) }}" 
+                                           class="text-blue-600 hover:text-blue-800 transition-colors duration-200 flex items-center gap-1 text-xs">
+                                            <ion-icon name="create-outline" class="text-xs"></ion-icon>
+                                            Edit
+                                        </a>
+                                    </div>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                                <td colspan="4" class="px-4 py-8 text-center">
+                                    <div class="flex flex-col items-center">
+                                        <ion-icon name="cube-outline" class="text-4xl text-gray-300 mb-3"></ion-icon>
+                                        <h3 class="text-sm font-medium text-gray-900 mb-2">No stock entries found</h3>
+                                        <p class="text-xs text-gray-500 mb-4">Get started by adding your first stock entry.</p>
+                                        <a href="{{ path('app_stock_new') }}" 
+                                           class="btn-primary inline-flex items-center gap-2 text-sm">
+                                            <ion-icon name="add-outline" class="text-sm"></ion-icon>
+                                            Add First Stock
+                                        </a>
+                                    </div>
+                                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Stock page animations and interactions
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate stats cards on load
+    const statsCards = document.querySelectorAll('.card');
+    statsCards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        
+        setTimeout(() => {
+            card.style.transition = 'all 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+
+    // Add hover effects to table rows
+    const tableRows = document.querySelectorAll('tbody tr');
+    tableRows.forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateX(4px)';
+            this.style.transition = 'transform 0.2s ease';
+        });
+        
+        row.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateX(0)';
+        });
+    });
+
+    // Animate action buttons
+    const actionButtons = document.querySelectorAll('a[href*="app_stock"]');
+    actionButtons.forEach(button => {
+        button.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05)';
+            this.style.transition = 'transform 0.2s ease';
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+
+    // Add loading animation for stats
+    const statNumbers = document.querySelectorAll('.text-3xl.font-bold');
+    statNumbers.forEach(stat => {
+        const finalValue = parseInt(stat.textContent);
+        if (finalValue > 0) {
+            animateNumber(stat, 0, finalValue, 1000);
+        }
+    });
+});
+
+function animateNumber(element, start, end, duration) {
+    const startTime = performance.now();
+    
+    function updateNumber(currentTime) {
+        const elapsed = currentTime - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        const current = Math.floor(start + (end - start) * progress);
+        
+        element.textContent = current;
+        
+        if (progress < 1) {
+            requestAnimationFrame(updateNumber);
+        }
+    }
+    
+    requestAnimationFrame(updateNumber);
+}
+</script>
+{% endblock %}

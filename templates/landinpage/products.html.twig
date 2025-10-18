@@ -1,0 +1,223 @@
+<main
+	class="main">
+	<!-- Hero Section -->
+	<section class="hero bg-gradient-to-br from-green-50 to-gray-50 py-20">
+		<div class="container max-w-6xl mx-auto px-4">
+			<div class="text-center">
+				<h1 class="text-5xl font-bold text-dark-forest-green mb-6">
+					Our
+					<span class="text-bright-green">Products</span>
+				</h1>
+				<p class="text-xl text-light-gray leading-relaxed mb-8 max-w-3xl mx-auto">
+					Discover our premium selection of seedlings, growing supplies, and educational resources 
+					                    designed to help you cultivate thriving gardens.
+				</p>
+			</div>
+		</div>
+	</section>
+
+	<!-- Product Categories -->
+	<section class="py-20 bg-white">
+		<div class="container max-w-6xl mx-auto px-4">
+			<div class="text-center mb-16">
+				<h2 class="text-4xl font-bold text-dark-forest-green mb-6">Products and Services</h2>
+				<p class="text-lg text-light-gray">Choose from our carefully curated selection of growing essentials.</p>
+			</div>
+
+			<div
+				class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+				<!-- Premium Seedlings -->
+				<div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+					<div class="h-64 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+						<img src="{{ asset('seedlings/jackfruit.png') }}" alt="Premium Seedlings" class="h-full w-full object-cover object-center">
+					</div>
+					<div class="p-6">
+						<h3 class="text-xl font-bold text-dark-forest-green mb-3">Premium Seedlings</h3>
+						<p class="text-light-gray mb-4">High-quality fruit tree seedlings including avocado, mango, and citrus varieties.</p>
+					</div>
+				</div>
+
+				<!-- Growing Supplies -->
+				<div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+					<div class="h-64 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+					<img src="{{ asset('site/garden2.png') }}" alt="Premium Seedlings" class="h-full w-full object-cover object-center">
+					</div>
+					<div class="p-6">
+						<h3 class="text-xl font-bold text-dark-forest-green mb-3">Growing Supplies</h3>
+						<p class="text-light-gray mb-4">Essential tools and supplies for successful gardening and plant care.</p>
+					</div>
+				</div>
+
+				<!-- Educational Resources -->
+				<div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+					<div
+						class="h-64 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+						{# <ion-icon name="book-outline" class="text-8xl text-bright-green"></ion-icon> #}
+						<img src="{{ asset('learning/learning.png') }}" alt="Premium Seedlings" class="h-full w-full object-cover object-center">
+					</div>
+					<div class="p-6">
+						<h3 class="text-xl font-bold text-dark-forest-green mb-3">Educational Resources</h3>
+						<p class="text-light-gray mb-4">Comprehensive guides and courses on growing techniques and plant care.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Featured Products -->
+	<section class="py-20 bg-gradient-to-br from-green-50 to-gray-50">
+		<div class="container max-w-2xl mx-auto px-4">
+			<div class="text-center mb-16">
+				<h2 class="text-4xl font-bold text-dark-forest-green mb-6">Featured Products</h2>
+				<p class="text-lg text-light-gray">Our most popular and highly-rated products.</p>
+			</div>
+
+			<div
+				class="grid grid-cols-1 md:grid-cols-2 gap-8">
+				<!-- Avocado Seedling -->
+				<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+					<div class="h-80 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+						<img src="{{ asset('plants/AVOCADO.png') }}" alt="Avocado Seedling" class="h-full w-full object-cover object-center">
+					</div>
+					<div class="p-8">
+						<h3 class="text-2xl font-bold text-dark-forest-green mb-3">Premium Avocado Seedling</h3>
+						<p class="text-light-gray mb-4">High-quality Hass avocado seedling, perfect for home gardens. Grown using our expert grafting techniques for optimal growth and fruit production.</p>
+					</div>
+				</div>
+
+				<!-- Mango Seedling -->
+				<div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+					<div class="h-80 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+						<img src="{{ asset('plants/MANGO.png') }}" alt="Mango Seedling" class="h-full w-full object-cover object-center">
+					</div>
+					<div class="p-8">
+						<h3 class="text-2xl font-bold text-dark-forest-green mb-3">Premium Mango Seedling</h3>
+						<p class="text-light-gray mb-4">Sweet and juicy mango seedling, ideal for tropical and subtropical climates. Grown using air layering technique for superior quality.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+	<!-- Featured Services -->
+	<section class="py-20 bg-gradient-to-br from-green-50 to-gray-50">
+		<div class="container max-w-6xl mx-auto px-4">
+			<div class="text-center mb-16">
+				<h2 class="text-4xl font-bold text-dark-forest-green mb-6">Featured Services</h2>
+				<p class="text-lg text-light-gray">Our most popular and highly-offered services</p>
+			</div>
+
+			<div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+				<!-- Workshop Gardening Service -->
+				<div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+					<div class="h-80 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+						<img src="{{ asset('services/workshop gardening.png') }}" alt="Workshop Gardening Service" class="h-full w-full object-cover object-center">
+					</div>
+					<div class="p-8">
+						<h3 class="text-2xl font-bold text-dark-forest-green mb-3">Workshop Gardening</h3>
+						<p class="text-light-gray mb-4">Learn essential gardening techniques through our hands-on workshops. Master grafting, air layering, and budding methods with expert guidance. Perfect for beginners and experienced growers.</p>
+						<div class="flex items-center gap-3 text-bright-green">
+							<ion-icon name="checkmark-outline"></ion-icon>
+							<span class="font-medium">Educational Service</span>
+						</div>
+					</div>
+				</div>
+
+				<!-- Land Transformation Service -->
+				<div class="bg-white rounded-2xl shadow-lg overflow-hidden hover:shadow-xl transition-shadow duration-300">
+					<div class="h-80 bg-gradient-to-br from-green-100 to-green-200 flex items-center justify-center">
+						<img src="{{ asset('services/landtransformation.png') }}" alt="Land Transformation Service" class="h-full w-full object-cover object-center">
+					</div>
+					<div class="p-8">
+						<h3 class="text-2xl font-bold text-dark-forest-green mb-3">Land Transformation</h3>
+						<p class="text-light-gray mb-4">Transform your space into a productive garden paradise. Our experts help design and implement sustainable growing systems tailored to your specific land and climate conditions.</p>
+						<div class="flex items-center gap-3 text-bright-green">
+							<ion-icon name="checkmark-outline"></ion-icon>
+							<span class="font-medium">Consultation Service</span>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- Growing Techniques -->
+	<section class="py-20 bg-white">
+		<div class="container max-w-6xl mx-auto px-4">
+			<div class="text-center mb-16">
+				<h2 class="text-4xl font-bold text-dark-forest-green mb-6">Growing Techniques We Teach</h2>
+				<p class="text-lg text-light-gray">Master these essential techniques for successful gardening.</p>
+			</div>
+
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+				<div class="text-center p-6 rounded-xl bg-green-50">
+					<div class="w-26 h-26 bg-primary-100 rounded-xl flex items-center justify-center mx-auto mb-4">
+						<img src="{{ asset('services/grafting.png') }}" alt="Workshop Gardening Service" class="h-full w-full object-cover object-center rounded-xl">
+					</div>
+					<h3 class="text-xl font-semibold text-dark-forest-green mb-3">Grafting</h3>
+					<p class="text-light-gray">Learn the art of grafting to combine the best qualities of different plants and improve fruit quality.</p>
+				</div>
+
+				<div class="text-center p-6 rounded-xl bg-green-50">
+					<div class="w-26 h-26 bg-primary-200 rounded-xl flex items-center justify-center mx-auto mb-4">
+						<img src="{{ asset('services/air layering.png') }}" alt="Workshop Gardening Service" class="h-full w-full object-cover object-center rounded-xl">
+					</div>
+					<h3 class="text-xl font-semibold text-dark-forest-green mb-3">Air Layering</h3>
+					<p class="text-light-gray">Master air layering techniques to propagate plants while they're still attached to the parent plant.</p>
+				</div>
+
+				<div class="text-center p-6 rounded-xl bg-green-50">
+					<div class="w-26 h-26 bg-forest-50 rounded-xl flex items-center justify-center mx-auto mb-4">
+						<img src="{{ asset('services/budding.png') }}" alt="Workshop Gardening Service" class="h-full w-full object-cover object-center rounded-xl">
+					</div>
+					<h3 class="text-xl font-semibold text-dark-forest-green mb-3">Budding</h3>
+					<p class="text-light-gray">Learn budding techniques for precise plant propagation and creating new varieties.</p>
+				</div>
+			</div>
+		</div>
+	</section>
+
+</main>
+
+<!-- Scroll Animation JavaScript -->
+<script>
+	function initScrollAnimations() {
+const observerOptions = {
+threshold: 0.1,
+rootMargin: '0px 0px -50px 0px'
+};
+
+const observer = new IntersectionObserver((entries) => {
+entries.forEach(entry => {
+if (entry.isIntersecting) {
+entry.target.classList.add('animate-fade-in');
+}
+});
+}, observerOptions);
+
+// Observe all scroll elements
+document.querySelectorAll('section, .hero-content').forEach(el => {
+observer.observe(el);
+});
+}
+
+// Initialize when DOM is loaded
+document.addEventListener('DOMContentLoaded', initScrollAnimations);
+</script>
+
+<style>
+	.animate-fade-in {
+		animation: fadeInUp 0.8s ease-out forwards;
+	}
+
+	@keyframes fadeInUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+</style>
+{% include 'footer/index.html.twig' %}

@@ -1,0 +1,366 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Products | Growfico{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen bg-background">
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-button" class="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-lg border border-gray-200 text-light-gray hover:text-dark-forest-green hover:bg-gray-50 transition-colors duration-200">
+        <ion-icon name="menu-outline" class="text-xl"></ion-icon>
+    </button>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 flex flex-col shadow-sm transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <!-- Logo Section -->
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-200">
+            <div class="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200">
+                <img src="{{ asset('logos/Icon- Brand.png') }}" alt="Growfico" class="w-full h-full object-cover object-center"/>
+            </div>
+            <div>
+                <h1 class="text-lg font-semibold text-dark-forest-green">Growfico</h1>
+                <p class="text-xs text-light-gray">Admin Dashboard</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-1">
+            {% set links = [
+                {'label': 'Dashboard', 'route': path('app_admin_dashboard'), 'icon': 'grid-outline', 'route_name': 'app_admin_dashboard'},
+                {'label': 'User Management', 'route': path('app_admin_users'), 'icon': 'people-outline', 'route_name': 'app_admin_users'},
+                {'label': 'Product Management', 'route': path('app_admin_products'), 'icon': 'pricetags-outline', 'route_name': 'app_admin_products'},
+                {'label': 'Stock Management', 'route': path('app_admin_stocks'), 'icon': 'cube-outline', 'route_name': 'app_admin_stocks'},
+            ] %}
+
+            {% for item in links %}
+                {% set is_active = app.request.get('_route') == item.route_name %}
+                
+                <a href="{{ item.route }}" 
+                    class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 
+                    {{ is_active 
+                        ? 'bg-primary-50 text-bright-green shadow-sm ring-1 ring-primary-200' 
+                        : 'text-light-gray hover:bg-gray-50 hover:text-dark-forest-green' 
+                    }}">
+                    <ion-icon name="{{ item.icon }}" 
+                        class="text-lg transition-colors duration-200
+                        {{ is_active ? 'text-bright-green' : 'text-gray-400 group-hover:text-light-gray' }}"></ion-icon>
+                    <span class="flex-1">{{ item.label }}</span>
+                    {% if is_active %}
+                        <div class="w-1.5 h-1.5 rounded-full bg-bright-green"></div>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden hidden"></div>
+
+    <!-- Main Content Area -->
+    <div class="flex flex-col flex-1 min-w-0 lg:ml-72">
+        <!-- Header -->
+        <header id="main-header" class="sticky top-0 z-30 bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-semibold text-dark-forest-green">Product Management</h2>
+                    <p class="text-sm text-light-gray">Manage your product catalog and inventory</p>
+                </div>
+                <!-- User Profile Section -->
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200">
+                    <div class="w-8 h-8 bg-gradient-to-br from-bright-green to-primary-600 text-white flex items-center justify-center rounded-lg font-semibold text-sm">
+                        {{ user.firstName ? user.firstName|first|upper : user.email|first|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-dark-forest-green truncate">{{ user.getFullName() ?? 'Admin User' }}</p>
+                        <p class="text-xs text-light-gray truncate">{{ user.email }}</p>
+                    </div>
+                    <a href="{{ path('app_logout') }}" title="Logout" class="p-1.5 rounded-lg hover:bg-gray-200 text-light-gray hover:text-dark-forest-green transition-colors duration-200" aria-label="Logout">
+                        <ion-icon name="log-out-outline" class="text-lg"></ion-icon>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 overflow-y-auto">
+            <div class="max-w-7xl mx-auto">
+                <!-- Products Management Section -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <!-- Header with Actions -->
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-dark-forest-green">Products Management</h3>
+                                <p class="text-sm text-light-gray">Manage your product catalog and inventory</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <!-- Search -->
+                                <div class="relative">
+                                    <input type="text" id="product-search" placeholder="Search products..." 
+                                           class="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-bright-green focus:border-transparent">
+                                    <ion-icon name="search-outline" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></ion-icon>
+                                </div>
+                                <!-- Add Product Button -->
+                                <a href="{{ path('app_admin_product_new') }}" 
+                                   class="inline-flex items-center px-4 py-2 bg-bright-green text-white text-sm font-medium rounded-lg hover:bg-green-600 transition-colors duration-200">
+                                    <ion-icon name="add-outline" class="w-4 h-4 mr-2"></ion-icon>
+                                    Add Product
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Products Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body" class="bg-white divide-y divide-gray-200">
+                                {% for product in products %}
+                                    <tr class="hover:bg-gray-50 transition-colors duration-200 product-row" data-product-id="{{ product.id }}"
+                                        data-product-name="{{ product.name }}"
+                                        data-product-description="{{ product.description }}"
+                                        data-product-price="{{ product.price }}"
+                                        data-product-status="{{ product.isAvailable ? 'Available' : 'Out of Stock' }}"
+                                        {% set rowImagePath = product.getImagePath() %}
+                                        data-product-image="{{ rowImagePath ? asset(rowImagePath) : '' }}">
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-gradient-to-br from-bright-green/10 to-dark-forest-green/10 rounded-lg flex items-center justify-center flex-shrink-0 mr-3">
+                                                    {% set imagePath = product.getImagePath() %}
+                                                    {% if imagePath %}
+                                                        <img src="{{ asset(imagePath) }}" alt="{{ product.name }}" class="w-full h-full object-cover rounded-lg">
+                                                    {% else %}
+                                                        <ion-icon name="leaf-outline" class="w-5 h-5 text-bright-green"></ion-icon>
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-dark-forest-green">{{ product.name }}</div>
+                                                    <div class="text-sm text-light-gray truncate max-w-xs">{{ product.description }}</div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-semibold text-dark-forest-green">₱{{ product.price }}</div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            {% if product.isAvailable %}
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                    <ion-icon name="checkmark-circle" class="w-3 h-3 mr-1"></ion-icon>
+                                                    Available
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                    <ion-icon name="close-circle" class="w-3 h-3 mr-1"></ion-icon>
+                                                    Out of Stock
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <div class="flex items-center gap-2">
+                                                <button type="button" 
+                                                   class="text-bright-green hover:text-green-600 transition-colors duration-200 open-product-modal"
+                                                   title="View Product">
+                                                    <ion-icon name="eye-outline" class="w-4 h-4"></ion-icon>
+                                                </button>
+                                                <a href="{{ path('app_admin_product_edit', {'id': product.id}) }}" 
+                                                   class="text-blue-600 hover:text-blue-800 transition-colors duration-200">
+                                                    <ion-icon name="create-outline" class="w-4 h-4"></ion-icon>
+                                                </a>
+                                                <button onclick="deleteProduct({{ product.id }})" 
+                                                        class="text-red-600 hover:text-red-800 transition-colors duration-200">
+                                                    <ion-icon name="trash-outline" class="w-4 h-4"></ion-icon>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="4" class="px-6 py-12 text-center">
+                                            <div class="flex flex-col items-center">
+                                                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                                                    <ion-icon name="leaf-outline" class="w-8 h-8 text-light-gray"></ion-icon>
+                                                </div>
+                                                <h4 class="text-sm font-semibold text-dark-forest-green mb-2">No products found</h4>
+                                                <p class="text-xs text-light-gray mb-4 max-w-sm">Start building your product catalog by adding your first product.</p>
+                                                <a href="{{ path('app_admin_product_new') }}" 
+                                                   class="inline-flex items-center px-4 py-2 bg-bright-green text-white text-sm font-medium rounded-lg hover:bg-green-600 transition-colors duration-200">
+                                                    <ion-icon name="add-outline" class="w-4 h-4 mr-2"></ion-icon>
+                                                    Add Your First Product
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Product View Modal -->
+<div id="product-view-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+            <div class="px-6 py-4 bg-bright-green text-white flex items-center justify-between">
+                <h3 class="text-lg font-semibold">Product Details</h3>
+                <button id="product-modal-close" class="text-white/90 hover:text-white">
+                    <ion-icon name="close-outline" class="w-6 h-6"></ion-icon>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden">
+                        <img id="pm-image" src="" alt="Product image" class="w-full h-full object-cover hidden">
+                        <ion-icon id="pm-fallback" name="leaf-outline" class="w-12 h-12 text-bright-green"></ion-icon>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 id="pm-name" class="text-base font-semibold text-dark-forest-green"></h4>
+                        <p id="pm-description" class="text-sm text-light-gray mt-1"></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-light-gray">Price</p>
+                        <p id="pm-price" class="text-sm font-medium text-dark-forest-green"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-light-gray">Status</p>
+                        <p id="pm-status" class="text-sm font-medium"></p>
+                    </div>
+                </div>
+                <div class="flex justify-end pt-4 border-t border-gray-100">
+                    <button id="product-modal-close-2" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors duration-200">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}</div>
+
+<script>
+    // Mobile menu toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const sidebar = document.getElementById('sidebar');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const mainHeader = document.getElementById('main-header');
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            mobileOverlay.classList.toggle('hidden');
+            
+            if (window.innerWidth < 1024) {
+                mainHeader.classList.toggle('hidden');
+            }
+        }
+        
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            mobileOverlay.classList.add('hidden');
+            
+            if (window.innerWidth < 1024) {
+                mainHeader.classList.remove('hidden');
+            }
+        }
+        
+        mobileMenuButton.addEventListener('click', toggleSidebar);
+        mobileOverlay.addEventListener('click', closeSidebar);
+        
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth < 1024 && 
+                !sidebar.contains(event.target) && 
+                !mobileMenuButton.contains(event.target)) {
+                closeSidebar();
+            }
+        });
+        
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 1024) {
+                closeSidebar();
+                mainHeader.classList.remove('hidden');
+            }
+        });
+    });
+
+    // Search functionality is handled by admin-search.js utility
+
+    // Product modal logic
+    (function() {
+        const modal = document.getElementById('product-view-modal');
+        const closeButtons = [
+            document.getElementById('product-modal-close'),
+            document.getElementById('product-modal-close-2')
+        ];
+        function openModal(row) {
+            const name = row.getAttribute('data-product-name');
+            const description = row.getAttribute('data-product-description');
+            const price = row.getAttribute('data-product-price');
+            const status = row.getAttribute('data-product-status');
+            const image = row.getAttribute('data-product-image');
+
+            document.getElementById('pm-name').textContent = name || '';
+            document.getElementById('pm-description').textContent = description || '';
+            document.getElementById('pm-price').textContent = `₱${price || '0.00'}`;
+            const statusEl = document.getElementById('pm-status');
+            statusEl.textContent = status || '';
+            statusEl.className = 'text-sm font-medium ' + ((status || '').toLowerCase().includes('available') ? 'text-green-700' : 'text-red-700');
+
+            const imgEl = document.getElementById('pm-image');
+            const fallbackEl = document.getElementById('pm-fallback');
+            if (image) {
+                imgEl.src = image;
+                imgEl.classList.remove('hidden');
+                fallbackEl.classList.add('hidden');
+            } else {
+                imgEl.classList.add('hidden');
+                fallbackEl.classList.remove('hidden');
+            }
+
+            modal.classList.remove('hidden');
+            document.documentElement.style.overflow = 'hidden';
+        }
+        function closeModal() {
+            modal.classList.add('hidden');
+            document.documentElement.style.overflow = '';
+        }
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.open-product-modal');
+            if (btn) {
+                const row = btn.closest('.product-row');
+                if (row) openModal(row);
+            }
+        });
+        closeButtons.forEach(btn => btn && btn.addEventListener('click', closeModal));
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) closeModal();
+        });
+    })();
+
+    function deleteProduct(productId) {
+        if (confirm('Are you sure you want to delete this product?')) {
+            // Create a form to submit the delete request
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ path('app_admin_product_delete', {'id': '__ID__'}) }}'.replace('__ID__', productId);
+            
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '_token';
+            tokenInput.value = '{{ csrf_token('delete') }}';
+            
+            form.appendChild(tokenInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

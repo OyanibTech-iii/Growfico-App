@@ -1,0 +1,377 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}User Dashboard | Growfico
+{% endblock %}
+
+{% block body %}
+
+	<div class="flex min-h-screen bg-background">
+		<!-- Mobile Menu Button -->
+		<button id="mobile-menu-button" class="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-lg border border-gray-200 text-light-gray hover:text-dark-forest-green hover:bg-gray-50 transition-colors duration-200">
+			<ion-icon name="menu-outline" class="text-xl"></ion-icon>
+		</button>
+
+		<!-- Sidebar -->
+		<aside id="sidebar" class="fixed lg:fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 flex flex-col shadow-sm transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+			<!-- Logo Section -->
+			<div class="flex items-center gap-3 px-6 py-5 border-b border-gray-200">
+				<div class="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200">
+					<img src="{{ asset('logos/Icon- Brand.png') }}" alt="Growfico" class="w-full h-full object-cover object-center"/>
+				</div>
+				<div>
+					<h1 class="text-lg font-semibold text-dark-forest-green">Growfico</h1>
+					<p class="text-xs text-light-gray">User Dashboard</p>
+				</div>
+			</div>
+
+			<!-- Navigation -->
+			<nav class="flex-1 px-4 py-6 space-y-1">
+			{% set links = [
+					{'label': 'Dashboard', 'route': path('app_user_page'), 'icon': 'grid-outline', 'route_name': 'app_user_page'},
+					{'label': 'Products', 'route': path('app_product_index'), 'icon': 'pricetags-outline', 'route_name': 'app_product_index'},
+					{'label': 'Stock', 'route': path('app_stock_index'), 'icon': 'cube-outline', 'route_name': 'app_stock_index'},
+					{'label': 'Profile', 'route': '#', 'icon': 'person-outline', 'route_name': 'profile'},
+				] %}
+
+				{% for item in links %}
+					{% set label_lower = item.label|lower %}
+					{% set is_active = app.request.get('_route') == item.route_name %}
+					
+					<a href="{{ item.route }}" 
+						class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 
+						{{ is_active 
+							? 'bg-primary-50 text-bright-green shadow-sm ring-1 ring-primary-200' 
+							: 'text-light-gray hover:bg-gray-50 hover:text-dark-forest-green' 
+						}}">
+						<ion-icon name="{{ item.icon }}" 
+							class="text-lg transition-colors duration-200
+							{{ is_active ? 'text-bright-green' : 'text-gray-400 group-hover:text-light-gray' }}"></ion-icon>
+						<span class="flex-1">{{ item.label }}</span>
+						{% if is_active %}
+							<div class="w-1.5 h-1.5 rounded-full bg-bright-green"></div>
+					{% endif %}
+					</a>
+				{% endfor %}
+		</nav>
+
+		</aside>
+
+		<!-- Mobile Overlay -->
+		<div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden hidden"></div>
+
+		<!-- Main Content Area -->
+		<div class="flex flex-col flex-1 min-w-0 lg:ml-72">
+			<!-- Header -->
+			<header id="main-header" class="sticky top-0 z-30 bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
+				<div class="flex items-center justify-between">
+					<div>
+						<h2 class="text-xl font-semibold text-dark-forest-green">User Dashboard</h2>
+						<p class="text-sm text-light-gray">Welcome back! Here's your personal garden management overview.</p>
+					</div>
+					<!-- User Profile Section -->
+					<div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200">
+						<div class="w-8 h-8 bg-gradient-to-br from-bright-green to-primary-600 text-white flex items-center justify-center rounded-lg font-semibold text-sm">
+							{{ user.firstName ? user.firstName|first|upper : user.email|first|upper }}
+						</div>
+						<div class="flex-1 min-w-0">
+							<p class="text-sm font-medium text-dark-forest-green truncate">{{ user.getFullName() ?? 'User' }}</p>
+							<p class="text-xs text-light-gray truncate">{{ user.email }}</p>
+						</div>
+						<a href="{{ path('app_logout') }}" title="Logout" class="p-1.5 rounded-lg hover:bg-gray-200 text-light-gray hover:text-dark-forest-green transition-colors duration-200" aria-label="Logout" onclick="confirmLogout(event)">
+							<ion-icon name="log-out-outline" class="text-lg"></ion-icon>
+						</a>
+					</div>
+				</div>
+			</header>
+
+			<!-- Main Content -->
+			<main class="flex-1 p-6 overflow-y-auto">
+				<div class="max-w-7xl mx-auto">
+					<!-- Welcome Section -->
+					<div class="bg-gradient-to-r from-bright-green/10 to-dark-forest-green/10 rounded-2xl border border-gray-200 p-6 mb-8">
+						<div class="flex items-center justify-between">
+							<div>
+								<h3 class="text-2xl font-bold text-dark-forest-green mb-2">Welcome back, {{ user.firstName ?? 'Gardener' }}!</h3>
+								<p class="text-light-gray">Ready to cultivate your green future? Let's check on your garden progress.</p>
+							</div>
+							<div class="w-16 h-16 bg-gradient-to-br from-bright-green to-dark-forest-green rounded-full flex items-center justify-center">
+								<ion-icon name="leaf-outline" class="text-3xl text-white"></ion-icon>
+							</div>
+						</div>
+					</div>
+
+					<!-- Stats Cards Grid -->
+					<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+						<!-- My Gardens Card -->
+						<div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
+							<div class="flex items-center justify-between">
+							<div>
+									<p class="text-sm font-medium text-light-gray mb-1">My Gardens</p>
+									<p class="text-3xl font-bold text-dark-forest-green">3</p>
+									<p class="text-sm text-light-gray">Active projects</p>
+								</div>
+								<div class="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+									<ion-icon name="leaf-outline" class="text-2xl text-bright-green"></ion-icon>
+								</div>
+							</div>
+							<div class="flex items-center mt-4">
+								<span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-100 text-bright-green">
+									<svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+										<path fill-rule="evenodd" d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+									</svg>
+									+2 this month
+								</span>
+								<span class="text-xs text-light-gray ml-2">vs last month</span>
+							</div>
+						</div>
+
+                        <!-- Plants Growing Card -->
+                        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-light-gray mb-1">Plants Growing</p>
+                                    <p class="text-3xl font-bold text-dark-forest-green">12</p>
+                                    <p class="text-sm text-light-gray">Active plants</p>
+                                </div>
+                                <div class="w-12 h-12 bg-primary-100 rounded-xl flex items-center justify-center">
+                                    <ion-icon name="flower-outline" class="text-2xl text-primary-600"></ion-icon>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-200 text-primary-700">
+                                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    +5 this week
+                                </span>
+                                <span class="text-xs text-light-gray ml-2">vs last week</span>
+                            </div>
+                        </div>
+
+                        <!-- Harvest Ready Card -->
+                        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-light-gray mb-1">Harvest Ready</p>
+                                    <p class="text-3xl font-bold text-dark-forest-green">4</p>
+                                    <p class="text-sm text-light-gray">Ready to harvest</p>
+                                </div>
+                                <div class="w-12 h-12 bg-forest-50 rounded-xl flex items-center justify-center">
+                                    <ion-icon name="basket-outline" class="text-2xl text-forest-500"></ion-icon>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-forest-100 text-forest-600">
+                                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    +1 today
+                                </span>
+                                <span class="text-xs text-light-gray ml-2">newly ready</span>
+                            </div>
+                        </div>
+
+                        <!-- Learning Progress Card -->
+                        <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm font-medium text-light-gray mb-1">Learning</p>
+                                    <p class="text-3xl font-bold text-dark-forest-green">85%</p>
+                                    <p class="text-sm text-light-gray">Course progress</p>
+                                </div>
+                                <div class="w-12 h-12 bg-primary-200 rounded-xl flex items-center justify-center">
+                                    <ion-icon name="book-outline" class="text-2xl text-primary-700"></ion-icon>
+                                </div>
+                            </div>
+                            <div class="flex items-center mt-4">
+                                <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium bg-primary-300 text-primary-800">
+                                    <svg class="w-3 h-3 mr-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M5.293 7.707a1 1 0 010-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 01-1.414 1.414L11 5.414V17a1 1 0 11-2 0V5.414L6.707 7.707a1 1 0 01-1.414 0z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    +15% this week
+                                </span>
+                                <span class="text-xs text-light-gray ml-2">vs last week</span>
+                            </div>
+                        </div>
+					</div>
+
+					<!-- Quick Actions Section -->
+					<div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm mb-8">
+						<div class="flex items-center justify-between mb-6">
+							<div>
+								<h3 class="text-lg font-semibold text-dark-forest-green">Quick Actions</h3>
+								<p class="text-sm text-light-gray">Get started with your gardening journey</p>
+							</div>
+						</div>
+						
+						<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+							<a href="{{ path('app_product_index') }}" class="group bg-gradient-to-br from-bright-green/10 to-bright-green/5 rounded-xl p-4 border border-bright-green/20 hover:border-bright-green/40 transition-all duration-200">
+								<div class="flex items-center gap-3">
+									<div class="w-10 h-10 bg-bright-green rounded-lg flex items-center justify-center">
+										<ion-icon name="pricetags-outline" class="text-xl text-white"></ion-icon>
+									</div>
+									<div>
+										<h4 class="font-semibold text-dark-forest-green group-hover:text-bright-green transition-colors">Browse Products</h4>
+										<p class="text-xs text-light-gray">Explore available plants</p>
+									</div>
+								</div>
+							</a>
+
+							<a href="{{ path('app_stock_index') }}" class="group bg-gradient-to-br from-primary-100/50 to-primary-50 rounded-xl p-4 border border-primary-200 hover:border-primary-300 transition-all duration-200">
+								<div class="flex items-center gap-3">
+									<div class="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
+										<ion-icon name="cube-outline" class="text-xl text-white"></ion-icon>
+									</div>
+									<div>
+										<h4 class="font-semibold text-dark-forest-green group-hover:text-primary-600 transition-colors">Check Stock</h4>
+										<p class="text-xs text-light-gray">View inventory</p>
+									</div>
+								</div>
+							</a>
+
+							<a href="#" class="group bg-gradient-to-br from-forest-100/50 to-forest-50 rounded-xl p-4 border border-forest-200 hover:border-forest-300 transition-all duration-200">
+								<div class="flex items-center gap-3">
+									<div class="w-10 h-10 bg-forest-500 rounded-lg flex items-center justify-center">
+										<ion-icon name="leaf-outline" class="text-xl text-white"></ion-icon>
+									</div>
+									<div>
+										<h4 class="font-semibold text-dark-forest-green group-hover:text-forest-600 transition-colors">Start Garden</h4>
+										<p class="text-xs text-light-gray">Begin new project</p>
+									</div>
+								</div>
+							</a>
+
+							<a href="#" class="group bg-gradient-to-br from-gray-100/50 to-gray-50 rounded-xl p-4 border border-gray-200 hover:border-gray-300 transition-all duration-200">
+								<div class="flex items-center gap-3">
+									<div class="w-10 h-10 bg-gray-600 rounded-lg flex items-center justify-center">
+										<ion-icon name="book-outline" class="text-xl text-white"></ion-icon>
+									</div>
+									<div>
+										<h4 class="font-semibold text-dark-forest-green group-hover:text-gray-600 transition-colors">Learn</h4>
+										<p class="text-xs text-light-gray">Educational content</p>
+									</div>
+								</div>
+							</a>
+						</div>
+					</div>
+
+					<!-- Recent Activity Section -->
+					<div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm">
+						<div class="flex items-center justify-between mb-6">
+							<div>
+								<h3 class="text-lg font-semibold text-dark-forest-green">Recent Activity</h3>
+								<p class="text-sm text-light-gray">Your latest gardening activities</p>
+							</div>
+							<div class="flex items-center gap-2">
+								<button class="px-3 py-1.5 text-sm font-medium text-light-gray hover:text-dark-forest-green hover:bg-gray-100 rounded-lg transition-colors duration-200">
+									View All
+									<ion-icon name="arrow-forward-outline" class="ml-1 text-sm"></ion-icon>
+								</button>
+							</div>
+						</div>
+						
+						<div class="space-y-4">
+							<div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
+								<div class="w-10 h-10 bg-bright-green rounded-lg flex items-center justify-center">
+									<ion-icon name="leaf-outline" class="text-xl text-white"></ion-icon>
+								</div>
+								<div class="flex-1">
+									<h4 class="font-semibold text-dark-forest-green">Tomato seeds planted</h4>
+									<p class="text-sm text-light-gray">2 hours ago • Garden 1</p>
+								</div>
+								<span class="text-xs text-bright-green font-medium">Completed</span>
+							</div>
+
+							<div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
+								<div class="w-10 h-10 bg-primary-600 rounded-lg flex items-center justify-center">
+									<ion-icon name="water-outline" class="text-xl text-white"></ion-icon>
+								</div>
+								<div class="flex-1">
+									<h4 class="font-semibold text-dark-forest-green">Watering scheduled</h4>
+									<p class="text-sm text-light-gray">Yesterday • All gardens</p>
+								</div>
+								<span class="text-xs text-primary-600 font-medium">Scheduled</span>
+							</div>
+
+							<div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
+								<div class="w-10 h-10 bg-forest-500 rounded-lg flex items-center justify-center">
+									<ion-icon name="basket-outline" class="text-xl text-white"></ion-icon>
+								</div>
+								<div class="flex-1">
+									<h4 class="font-semibold text-dark-forest-green">Lettuce harvest ready</h4>
+									<p class="text-sm text-light-gray">3 days ago • Garden 2</p>
+								</div>
+								<span class="text-xs text-forest-600 font-medium">Ready</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</main>
+		</div>
+	</div>
+
+	<script>
+		// Mobile menu toggle functionality
+		document.addEventListener('DOMContentLoaded', function() {
+			const mobileMenuButton = document.getElementById('mobile-menu-button');
+			const sidebar = document.getElementById('sidebar');
+			const mobileOverlay = document.getElementById('mobile-overlay');
+			const mainHeader = document.getElementById('main-header');
+			
+			function toggleSidebar() {
+				sidebar.classList.toggle('-translate-x-full');
+				mobileOverlay.classList.toggle('hidden');
+				
+				// Hide/show header on mobile when sidebar is open
+				if (window.innerWidth < 1024) {
+					mainHeader.classList.toggle('hidden');
+				}
+			}
+			
+			function closeSidebar() {
+				sidebar.classList.add('-translate-x-full');
+				mobileOverlay.classList.add('hidden');
+				
+				// Show header when sidebar is closed on mobile
+				if (window.innerWidth < 1024) {
+					mainHeader.classList.remove('hidden');
+				}
+			}
+			
+			// Toggle sidebar on button click
+			mobileMenuButton.addEventListener('click', toggleSidebar);
+			
+			// Close sidebar when clicking overlay
+			mobileOverlay.addEventListener('click', closeSidebar);
+			
+			// Close sidebar when clicking outside on mobile
+			document.addEventListener('click', function(event) {
+				if (window.innerWidth < 1024 && 
+					!sidebar.contains(event.target) && 
+					!mobileMenuButton.contains(event.target)) {
+					closeSidebar();
+				}
+			});
+			
+			// Handle window resize
+			window.addEventListener('resize', function() {
+				if (window.innerWidth >= 1024) {
+					closeSidebar();
+					// Ensure header is visible on desktop
+					mainHeader.classList.remove('hidden');
+				}
+			});
+		});
+	</script>
+
+	<!-- Custom styles for line-clamp -->
+	<style>
+	.line-clamp-2 {
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+	</style>
+
+{% endblock %}

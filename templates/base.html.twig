@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta charset="UTF-8">
+		<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+		<meta http-equiv="Pragma" content="no-cache">
+		<meta http-equiv="Expires" content="0">
+		<title>
+			{% block title %}Growfico | Cultivating Green Future
+			{% endblock %}
+		</title>
+		<link rel="icon" href="{{asset('favicon.ico')}}">
+		{% block stylesheets %}
+			{{ encore_entry_link_tags('app') }}
+		{% endblock %}
+
+		{% block javascripts %}
+			{{ encore_entry_script_tags('app') }}
+			<script src="https://cdn.jsdelivr.net/npm/apexcharts@3.46.0/dist/apexcharts.min.js"></script>
+
+			<!-- Admin Search Utility -->
+			<script src="{{ asset('js/admin-search.js') }}"></script>
+
+			<!-- Ionicons CDN - Improved loading with better error handling -->
+			<script type="module" data-turbo-track="reload" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js?v={{ " now"|date(" u") }}"></script>
+			<script nomodule data-turbo-track="reload" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js?v={{ " now"|date(" u") }}"></script>
+
+			<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+			<script>
+				// Suppress WebSocket connection errors
+window.addEventListener('error', function (e) {
+if (e.message && e.message.includes('WebSocket connection')) {
+e.preventDefault();
+return false;
+}
+});
+
+// Handle null reference errors in AJAX requests
+window.addEventListener('unhandledrejection', function (e) {
+if (e.reason && e.reason.message && e.reason.message.includes('Cannot read properties of null')) {
+e.preventDefault();
+return false;
+}
+});
+			</script>
+
+			<!-- Logout Confirmation Function -->
+			<script>
+				function confirmLogout(event) {
+event.preventDefault();
+
+Swal.fire({
+title: 'Logout Confirmation',
+html: `
+						<div class="text-center">
+							<div class="mb-4 flex justify-center items-center">
+								<img src="{{ asset('me/asking.png') }}" alt="Logout confirmation" style="width: 8rem; display: block; margin: 0 auto;">
+							</div>
+							<p class="text-gray-600">Are you sure you want to logout?</p>
+							<p class="text-sm text-gray-500">You will need to login again to access your account.</p>
+						</div>
+					`,
+showCancelButton: true,
+confirmButtonColor: '#03A64A',
+cancelButtonColor: '#6A7F74',
+confirmButtonText: '<ion-icon name="checkmark-outline" style="margin-right: 0.5rem;"></ion-icon>Yes, logout',
+cancelButtonText: '<ion-icon name="close-outline" style="margin-right: 0.5rem;"></ion-icon>Cancel',
+reverseButtons: true,
+focusCancel: true,
+allowOutsideClick: false,
+allowEscapeKey: true,
+showClass: {
+popup: 'animate__animated animate__fadeInDown'
+},
+hideClass: {
+popup: 'animate__animated animate__fadeOutUp'
+}
+}).then((result) => {
+if (result.isConfirmed) { // Show loading state
+Swal.fire({
+background: '#ffffff',
+backdrop: 'rgba(3, 166, 74, 0.06)',
+showConfirmButton: false,
+allowOutsideClick: false,
+allowEscapeKey: false,
+html: `
+                            <div style="display:flex;flex-direction:column;align-items:center;gap:10px;padding:6px 2px;">
+                                <div style="display:flex;align-items:center;justify-content:center;width:64px;height:64px;border-radius:9999px;background:linear-gradient(135deg, rgba(3,166,74,0.12), rgba(3,166,74,0.04));">
+                                    <svg width="40" height="40" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+                                        <circle cx="28" cy="28" r="22" stroke="#E6F6EE" stroke-width="6" fill="none"/>
+                                        <path d="M50 28a22 22 0 0 0-22-22" stroke="#03A64A" stroke-width="6" stroke-linecap="round" fill="none">
+                                            <animateTransform attributeName="transform" type="rotate" from="0 28 28" to="360 28 28" dur="0.9s" repeatCount="indefinite"/>
+                                        </path>
+                                    </svg>
+                                </div>
+                                <div style="text-align:center;">
+                                    <div style="font-weight:700;color:#0E4F32;letter-spacing:0.2px;">Logging you out…</div>
+                                    <div style="font-size:12px;color:#6A7F74;margin-top:2px;">Please wait a moment</div>
+                                </div>
+                            </div>
+                        `
+});
+
+// Redirect after a short delay
+setTimeout(() => {
+window.location.href = '/logout';
+}, 1500);
+}
+});
+}
+			</script>
+		{% endblock %}
+	</head>
+	<body>
+		{% block body %}{% endblock %}
+	</body>
+</html>

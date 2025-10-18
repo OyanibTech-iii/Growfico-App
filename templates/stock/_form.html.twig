@@ -1,0 +1,107 @@
+{{ form_start(form, {'attr': {'class': 'space-y-6'}}) }}
+    <div class="card">
+        <div class="card-header bg-gradient-to-r from-bright-green to-dark-forest-green">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                <ion-icon name="cube-outline" class="text-sm"></ion-icon>
+                Stock Information
+            </h3>
+        </div>
+        <div class="card-body space-y-6">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Current Quantity -->
+                <div class="form-group">
+                    {{ form_label(form.Quantity, null, {'label_attr': {'class': 'form-label'}}) }}
+                    <div class="relative">
+                        {{ form_widget(form.Quantity, {'attr': {
+                            'class': 'form-input pl-10',
+                            'placeholder': 'Enter current stock quantity'
+                        }}) }}
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <ion-icon name="cube-outline" class="text-gray-400"></ion-icon>
+                        </div>
+                    </div>
+                    {{ form_errors(form.Quantity) }}
+                </div>
+
+                <!-- Stock Type -->
+                <div class="form-group">
+                    {{ form_label(form.stockType, null, {'label_attr': {'class': 'form-label'}}) }}
+                    <div class="relative">
+                        {{ form_widget(form.stockType, {'attr': {
+                            'class': 'form-input pl-10'
+                        }}) }}
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <ion-icon name="pricetag-outline" class="text-gray-400"></ion-icon>
+                        </div>
+                    </div>
+                    {{ form_errors(form.stockType) }}
+                </div>
+
+                <!-- Minimum Quantity -->
+                <div class="form-group">
+                    {{ form_label(form.minimumQuantity, null, {'label_attr': {'class': 'form-label'}}) }}
+                    <div class="relative">
+                        {{ form_widget(form.minimumQuantity, {'attr': {
+                            'class': 'form-input pl-10',
+                            'placeholder': 'Enter minimum stock level'
+                        }}) }}
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <ion-icon name="trending-down-outline" class="text-gray-400"></ion-icon>
+                        </div>
+                    </div>
+                    {{ form_errors(form.minimumQuantity) }}
+                </div>
+
+                <!-- Maximum Quantity -->
+                <div class="form-group">
+                    {{ form_label(form.maximumQuantity, null, {'label_attr': {'class': 'form-label'}}) }}
+                    <div class="relative">
+                        {{ form_widget(form.maximumQuantity, {'attr': {
+                            'class': 'form-input pl-10',
+                            'placeholder': 'Enter maximum stock level'
+                        }}) }}
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <ion-icon name="trending-up-outline" class="text-gray-400"></ion-icon>
+                        </div>
+                    </div>
+                    {{ form_errors(form.maximumQuantity) }}
+                </div>
+            </div>
+
+            <!-- Storage Location (Full Width) -->
+            <div class="form-group">
+                {{ form_label(form.location, null, {'label_attr': {'class': 'form-label'}}) }}
+                <div class="relative">
+                    {{ form_widget(form.location, {'attr': {
+                        'class': 'form-input pl-10',
+                        'placeholder': 'Enter storage location (e.g., Warehouse A, Shelf 3)'
+                    }}) }}
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <ion-icon name="location-outline" class="text-gray-400"></ion-icon>
+                    </div>
+                </div>
+                {{ form_errors(form.location) }}
+            </div>
+        </div>
+    </div>
+
+    <div class="flex items-center justify-between pt-6">
+        {% if app.request.get('_route') starts with 'app_admin_' %}
+            <a href="{{ path('app_admin_stocks') }}" 
+               class="btn-secondary flex items-center gap-2">
+                <ion-icon name="arrow-back-outline"></ion-icon>
+                Back to List
+            </a>
+        {% else %}
+            <a href="{{ path('app_stock_index') }}" 
+               class="btn-secondary flex items-center gap-2">
+                <ion-icon name="arrow-back-outline"></ion-icon>
+                Back to List
+            </a>
+        {% endif %}
+        <button type="submit" class="btn-primary flex items-center gap-2 px-4 py-2 text-sm">
+            <ion-icon name="checkmark-outline" class="text-sm"></ion-icon>
+            {{ button_label|default('Save Stock') }}
+        </button>
+    </div>
+{{ form_end(form) }}

@@ -1,0 +1,524 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Stocks | Growfico{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen bg-background">
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-button" class="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-lg border border-gray-200 text-light-gray hover:text-dark-forest-green hover:bg-gray-50 transition-colors duration-200">
+        <ion-icon name="menu-outline" class="text-xl"></ion-icon>
+    </button>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 flex flex-col shadow-sm transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <!-- Logo Section -->
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-200">
+            <div class="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200">
+                <img src="{{ asset('logos/Icon- Brand.png') }}" alt="Growfico" class="w-full h-full object-cover object-center"/>
+            </div>
+            <div>
+                <h1 class="text-lg font-semibold text-dark-forest-green">Growfico</h1>
+                <p class="text-xs text-light-gray">Admin Dashboard</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-1">
+            {% set links = [
+                {'label': 'Dashboard', 'route': path('app_admin_dashboard'), 'icon': 'grid-outline', 'route_name': 'app_admin_dashboard'},
+                {'label': 'User Management', 'route': path('app_admin_users'), 'icon': 'people-outline', 'route_name': 'app_admin_users'},
+                {'label': 'Product Management', 'route': path('app_admin_products'), 'icon': 'pricetags-outline', 'route_name': 'app_admin_products'},
+                {'label': 'Stock Management', 'route': path('app_admin_stocks'), 'icon': 'cube-outline', 'route_name': 'app_admin_stocks'},
+            ] %}
+
+            {% for item in links %}
+                {% set is_active = app.request.get('_route') == item.route_name %}
+                
+                <a href="{{ item.route }}" 
+                    class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 
+                    {{ is_active 
+                        ? 'bg-primary-50 text-bright-green shadow-sm ring-1 ring-primary-200' 
+                        : 'text-light-gray hover:bg-gray-50 hover:text-dark-forest-green' 
+                    }}">
+                    <ion-icon name="{{ item.icon }}" 
+                        class="text-lg transition-colors duration-200
+                        {{ is_active ? 'text-bright-green' : 'text-gray-400 group-hover:text-light-gray' }}"></ion-icon>
+                    <span class="flex-1">{{ item.label }}</span>
+                    {% if is_active %}
+                        <div class="w-1.5 h-1.5 rounded-full bg-bright-green"></div>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden hidden"></div>
+
+    <!-- Main Content Area -->
+    <div class="flex flex-col flex-1 min-w-0 lg:ml-72">
+        <!-- Header -->
+        <header id="main-header" class="sticky top-0 z-30 bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-semibold text-dark-forest-green">Stock Management</h2>
+                    <p class="text-sm text-light-gray">Monitor and manage your inventory levels</p>
+                </div>
+                <!-- User Profile Section -->
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200">
+                    <div class="w-8 h-8 bg-gradient-to-br from-bright-green to-primary-600 text-white flex items-center justify-center rounded-lg font-semibold text-sm">
+                        {{ user.firstName ? user.firstName|first|upper : user.email|first|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-dark-forest-green truncate">{{ user.getFullName() ?? 'Admin User' }}</p>
+                        <p class="text-xs text-light-gray truncate">{{ user.email }}</p>
+                    </div>
+                    <a href="{{ path('app_logout') }}" title="Logout" class="p-1.5 rounded-lg hover:bg-gray-200 text-light-gray hover:text-dark-forest-green transition-colors duration-200" aria-label="Logout">
+                        <ion-icon name="log-out-outline" class="text-lg"></ion-icon>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 overflow-y-auto">
+            <div class="max-w-7xl mx-auto">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <!-- Total Stock Card -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-light-gray mb-1">Total Stock Items</p>
+                                <p class="text-3xl font-bold text-dark-forest-green">{{ stocks|length }}</p>
+                                <p class="text-sm text-light-gray">Active inventory</p>
+                            </div>
+                            <div class="w-12 h-12 bg-primary-50 rounded-xl flex items-center justify-center">
+                                <ion-icon name="cube-outline" class="text-2xl text-bright-green"></ion-icon>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Low Stock Card -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-light-gray mb-1">Low Stock Items</p>
+                                <p class="text-3xl font-bold text-orange-600">{{ stocks|filter(stock => stock.Quantity < 10)|length }}</p>
+                                <p class="text-sm text-light-gray">Need restocking</p>
+                            </div>
+                            <div class="w-12 h-12 bg-orange-50 rounded-xl flex items-center justify-center">
+                                <ion-icon name="warning-outline" class="text-2xl text-orange-600"></ion-icon>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Out of Stock Card -->
+                    <div class="bg-white rounded-2xl border border-gray-200 p-6 shadow-sm hover:shadow-md transition-shadow duration-200">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-sm font-medium text-light-gray mb-1">Out of Stock</p>
+                                <p class="text-3xl font-bold text-red-600">{{ stocks|filter(stock => stock.Quantity == 0)|length }}</p>
+                                <p class="text-sm text-light-gray">Require attention</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-50 rounded-xl flex items-center justify-center">
+                                <ion-icon name="close-circle-outline" class="text-2xl text-red-600"></ion-icon>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Management Section -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <!-- Header with Actions -->
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-dark-forest-green">Stock Inventory</h3>
+                                <p class="text-sm text-light-gray">Monitor and manage your inventory levels</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <!-- Search -->
+                                <div class="relative">
+                                    <input type="text" id="stock-search" placeholder="Search stocks..." 
+                                           class="pl-10 pr-4 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-bright-green focus:border-transparent">
+                                    <ion-icon name="search-outline" class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 text-lg"></ion-icon>
+                                </div>
+                                <!-- Add Stock Button -->
+                                <a href="{{ path('app_admin_stock_new') }}" 
+                                   class="inline-flex items-center px-4 py-2 bg-bright-green text-white text-sm font-medium rounded-lg hover:bg-green-600 transition-colors duration-200">
+                                    <ion-icon name="add-outline" class="w-4 h-4 mr-2"></ion-icon>
+                                    Add Stock
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stock Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ID</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Updated</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stocks-table-body" class="bg-white divide-y divide-gray-200">
+                                {% for stock in stocks %}
+                                    {% set productsData = [] %}
+                                    {% for p in stock.products %}
+                                        {% set productsData = productsData|merge([{
+                                            'name': p.name,
+                                            'description': p.description,
+                                            'image': p.getImagePath() ? asset(p.getImagePath()) : ''
+                                        }]) %}
+                                    {% endfor %}
+                                    <tr class="hover:bg-gray-50 transition-colors duration-200 stock-row" data-stock-id="{{ stock.id }}"
+                                        {% set fp = stock.products|first %}
+                                        data-stock-product-name="{{ fp ? fp.name : (stock.stockType ? stock.stockType|title : 'Stock Item') }}"
+                                        data-stock-product-description="{{ fp ? fp.description : (stock.location ? stock.location : 'No product linked') }}"
+                                        data-stock-image="{{ fp and fp.getImagePath() ? asset(fp.getImagePath()) : '' }}"
+                                        data-stock-type="{{ stock.stockType ? stock.stockType|title : 'General' }}"
+                                        data-stock-quantity="{{ stock.Quantity }}"
+                                        data-stock-minimum="{{ stock.minimumQuantity ?? '' }}"
+                                        data-stock-location="{{ stock.location ? stock.location : 'N/A' }}"
+                                        data-stock-status="{{ stock.Quantity == 0 ? 'Out of Stock' : (stock.Quantity < 10 ? 'Low Stock' : 'In Stock') }}"
+                                        data-stock-updated="{{ stock.updatedAt ? stock.updatedAt|date('M d, Y H:i') : 'N/A' }}"
+                                        data-stock-products="{{ productsData|json_encode|e('html_attr') }}"
+                                    >
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-dark-forest-green">
+                                            #{{ stock.id }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="flex items-center">
+                                                <div class="w-10 h-10 bg-gradient-to-br from-bright-green/10 to-dark-forest-green/10 rounded-lg flex items-center justify-center flex-shrink-0 mr-3">
+                                                    {% set firstProduct = stock.products|first %}
+                                                    {% if firstProduct and firstProduct.getImagePath() %}
+                                                        <img src="{{ asset(firstProduct.getImagePath()) }}" alt="{{ firstProduct.name }}" class="w-full h-full object-cover rounded-lg">
+                                                    {% else %}
+                                                        <ion-icon name="cube-outline" class="w-5 h-5 text-bright-green"></ion-icon>
+                                                    {% endif %}
+                                                </div>
+                                                <div>
+                                                    <div class="text-sm font-medium text-dark-forest-green">
+                                                        {% if stock.products|length > 0 %}
+                                                            {% set firstProduct = stock.products|first %}
+                                                            {{ firstProduct.name }}
+                                                            {% if stock.products|length > 1 %}
+                                                                <span class="text-xs text-light-gray">(+{{ stock.products|length - 1 }} more)</span>
+                                                            {% endif %}
+                                                        {% else %}
+                                                            {{ stock.stockType ? stock.stockType|title : 'Stock Item' }}
+                                                        {% endif %}
+                                                    </div>
+                                                    <div class="text-sm text-light-gray">
+                                                        {% if stock.products|length > 0 %}
+                                                            {% set firstProduct = stock.products|first %}
+                                                            {{ firstProduct.description|slice(0, 50) ~ '...' }}
+                                                        {% else %}
+                                                            {{ stock.location ? stock.location : 'No product linked' }}
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                                {{ stock.stockType ? stock.stockType|title : 'General' }}
+                                            </span>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm font-semibold text-dark-forest-green">{{ stock.Quantity }}</div>
+                                            {% if stock.minimumQuantity %}
+                                                <div class="text-xs text-light-gray">Min: {{ stock.minimumQuantity }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            <div class="text-sm text-light-gray">
+                                                {{ stock.location ? stock.location : 'N/A' }}
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap">
+                                            {% if stock.Quantity == 0 %}
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                                    <ion-icon name="close-circle" class="w-3 h-3 mr-1"></ion-icon>
+                                                    Out of Stock
+                                                </span>
+                                            {% elseif stock.Quantity < 10 %}
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-orange-100 text-orange-800">
+                                                    <ion-icon name="warning" class="w-3 h-3 mr-1"></ion-icon>
+                                                    Low Stock
+                                                </span>
+                                            {% else %}
+                                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                                    <ion-icon name="checkmark-circle" class="w-3 h-3 mr-1"></ion-icon>
+                                                    In Stock
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm text-light-gray">
+                                            {{ stock.updatedAt ? stock.updatedAt|date('M d, Y H:i') : 'N/A' }}
+                                        </td>
+                                        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                            <div class="flex items-center gap-2">
+                                                <button type="button" class="text-bright-green hover:text-green-600 transition-colors duration-200 open-stock-modal" title="View Stock">
+                                                    <ion-icon name="eye-outline" class="w-4 h-4"></ion-icon>
+                                                </button>
+                                                <a href="{{ path('app_admin_stock_edit', {'id': stock.id}) }}" 
+                                                   class="text-blue-600 hover:text-blue-800 transition-colors duration-200">
+                                                    <ion-icon name="create-outline" class="w-4 h-4"></ion-icon>
+                                                </a>
+                                                <button onclick="deleteStock({{ stock.id }})" 
+                                                        class="text-red-600 hover:text-red-800 transition-colors duration-200">
+                                                    <ion-icon name="trash-outline" class="w-4 h-4"></ion-icon>
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% else %}
+                                    <tr>
+                                        <td colspan="8" class="px-6 py-12 text-center">
+                                            <div class="flex flex-col items-center">
+                                                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                                                    <ion-icon name="cube-outline" class="w-8 h-8 text-light-gray"></ion-icon>
+                                                </div>
+                                                <h4 class="text-sm font-semibold text-dark-forest-green mb-2">No stock items found</h4>
+                                                <p class="text-xs text-light-gray mb-4 max-w-sm">Start managing your inventory by adding your first stock item.</p>
+                                                <a href="{{ path('app_admin_stock_new') }}" 
+                                                   class="inline-flex items-center px-4 py-2 bg-bright-green text-white text-sm font-medium rounded-lg hover:bg-green-600 transition-colors duration-200">
+                                                    <ion-icon name="add-outline" class="w-4 h-4 mr-2"></ion-icon>
+                                                    Add Your First Stock Item
+                                                </a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Stock View Modal -->
+<div id="stock-view-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+            <div class="px-6 py-4 bg-bright-green text-white flex items-center justify-between">
+                <h3 class="text-lg font-semibold">Stock Details</h3>
+                <button id="stock-modal-close" class="text-white/90 hover:text-white">
+                    <ion-icon name="close-outline" class="w-6 h-6"></ion-icon>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="flex items-start gap-4">
+                    <div class="w-48 h-48 bg-gray-100 rounded-lg flex items-center justify-center overflow-hidden relative">
+                        <img id="sv-image" src="" alt="Stock product image" class="w-full h-full object-cover hidden">
+                        <ion-icon id="sv-fallback" name="cube-outline" class="w-12 h-12 text-bright-green"></ion-icon>
+                        <button id="sv-prev" class="absolute left-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-dark-forest-green rounded-full w-8 h-8 flex items-center justify-center shadow">
+                            <ion-icon name="chevron-back-outline"></ion-icon>
+                        </button>
+                        <button id="sv-next" class="absolute right-2 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white text-dark-forest-green rounded-full w-8 h-8 flex items-center justify-center shadow">
+                            <ion-icon name="chevron-forward-outline"></ion-icon>
+                        </button>
+                        <div id="sv-indicator" class="absolute bottom-2 left-1/2 -translate-x-1/2 bg-black/40 text-white text-[10px] px-2 py-0.5 rounded-full hidden"></div>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h4 id="sv-name" class="text-base font-semibold text-dark-forest-green"></h4>
+                        <p id="sv-description" class="text-sm text-light-gray mt-1"></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-light-gray">Type</p>
+                        <p id="sv-type" class="text-sm font-medium text-dark-forest-green"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-light-gray">Location</p>
+                        <p id="sv-location" class="text-sm font-medium text-dark-forest-green"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-light-gray">Quantity</p>
+                        <p id="sv-quantity" class="text-sm font-medium text-dark-forest-green"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-light-gray">Minimum</p>
+                        <p id="sv-minimum" class="text-sm font-medium text-dark-forest-green"></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-light-gray">Status</p>
+                        <p id="sv-status" class="text-sm font-medium"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-light-gray">Last Updated</p>
+                        <p id="sv-updated" class="text-sm font-medium text-dark-forest-green"></p>
+                    </div>
+                </div>
+                <div class="flex justify-end pt-4 border-t border-gray-100">
+                    <button id="stock-modal-close-2" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors duration-200">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Mobile menu toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const sidebar = document.getElementById('sidebar');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const mainHeader = document.getElementById('main-header');
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            mobileOverlay.classList.toggle('hidden');
+            
+            if (window.innerWidth < 1024) {
+                mainHeader.classList.toggle('hidden');
+            }
+        }
+        
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            mobileOverlay.classList.add('hidden');
+            
+            if (window.innerWidth < 1024) {
+                mainHeader.classList.remove('hidden');
+            }
+        }
+        
+        mobileMenuButton.addEventListener('click', toggleSidebar);
+        mobileOverlay.addEventListener('click', closeSidebar);
+        
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth < 1024 && 
+                !sidebar.contains(event.target) && 
+                !mobileMenuButton.contains(event.target)) {
+                closeSidebar();
+            }
+        });
+        
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 1024) {
+                closeSidebar();
+                mainHeader.classList.remove('hidden');
+            }
+        });
+    });
+
+    // Search functionality is handled by admin-search.js utility
+
+    // Stock quick view modal
+    (function(){
+        const modal = document.getElementById('stock-view-modal');
+        const closeBtns = [document.getElementById('stock-modal-close'), document.getElementById('stock-modal-close-2')];
+        let carousel = { items: [], index: 0 };
+        function openModal(row){
+            // carousel
+            try {
+                carousel.items = JSON.parse(row.getAttribute('data-stock-products') || '[]');
+            } catch (e) {
+                carousel.items = [];
+            }
+            carousel.index = 0;
+            function renderSlide(){
+                const current = carousel.items[carousel.index];
+                const name = current?.name || row.getAttribute('data-stock-product-name') || '';
+                const description = current?.description || row.getAttribute('data-stock-product-description') || '';
+                const image = current?.image || row.getAttribute('data-stock-image') || '';
+
+                document.getElementById('sv-name').textContent = name;
+                document.getElementById('sv-description').textContent = description;
+
+                const imgEl = document.getElementById('sv-image');
+                const fallback = document.getElementById('sv-fallback');
+                if (image) {
+                    imgEl.src = image;
+                    imgEl.classList.remove('hidden');
+                    fallback.classList.add('hidden');
+                } else {
+                    imgEl.classList.add('hidden');
+                    fallback.classList.remove('hidden');
+                }
+                const indicator = document.getElementById('sv-indicator');
+                if (carousel.items.length > 1) {
+                    indicator.textContent = (carousel.index + 1) + ' / ' + carousel.items.length;
+                    indicator.classList.remove('hidden');
+                } else {
+                    indicator.classList.add('hidden');
+                }
+                document.getElementById('sv-prev').style.display = carousel.items.length > 1 ? '' : 'none';
+                document.getElementById('sv-next').style.display = carousel.items.length > 1 ? '' : 'none';
+            }
+
+            document.getElementById('sv-prev').onclick = function(){
+                if (!carousel.items.length) return;
+                carousel.index = (carousel.index - 1 + carousel.items.length) % carousel.items.length;
+                renderSlide();
+            };
+            document.getElementById('sv-next').onclick = function(){
+                if (!carousel.items.length) return;
+                carousel.index = (carousel.index + 1) % carousel.items.length;
+                renderSlide();
+            };
+
+            renderSlide();
+            document.getElementById('sv-type').textContent = row.getAttribute('data-stock-type') || '';
+            document.getElementById('sv-location').textContent = row.getAttribute('data-stock-location') || '';
+            document.getElementById('sv-quantity').textContent = row.getAttribute('data-stock-quantity') || '';
+            document.getElementById('sv-minimum').textContent = row.getAttribute('data-stock-minimum') || '—';
+            const status = row.getAttribute('data-stock-status') || '';
+            const statusEl = document.getElementById('sv-status');
+            statusEl.textContent = status;
+            const lower = status.toLowerCase();
+            statusEl.className = 'text-sm font-medium ' + (lower.includes('out') ? 'text-red-700' : (lower.includes('low') ? 'text-orange-700' : 'text-green-700'));
+            document.getElementById('sv-updated').textContent = row.getAttribute('data-stock-updated') || '';
+
+            modal.classList.remove('hidden');
+            document.documentElement.style.overflow = 'hidden';
+        }
+        function closeModal(){
+            modal.classList.add('hidden');
+            document.documentElement.style.overflow = '';
+        }
+        document.addEventListener('click', function(e){
+            const btn = e.target.closest('.open-stock-modal');
+            if (!btn) return;
+            const row = btn.closest('.stock-row');
+            if (row) openModal(row);
+        });
+        closeBtns.forEach(b => b && b.addEventListener('click', closeModal));
+        modal.addEventListener('click', function(e){ if (e.target === modal) closeModal(); });
+    })();
+
+    function deleteStock(stockId) {
+        if (confirm('Are you sure you want to delete this stock item?')) {
+            // Create a form to submit the delete request
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ path('app_admin_stock_delete', {'id': '__ID__'}) }}'.replace('__ID__', stockId);
+            
+            const tokenInput = document.createElement('input');
+            tokenInput.type = 'hidden';
+            tokenInput.name = '_token';
+            tokenInput.value = '{{ csrf_token('delete') }}';
+            
+            form.appendChild(tokenInput);
+            document.body.appendChild(form);
+            form.submit();
+        }
+    }
+</script>
+{% endblock %}

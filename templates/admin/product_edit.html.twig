@@ -1,0 +1,153 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Edit Product - Admin | Growfico{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen bg-background">
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-button" class="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-lg border border-gray-200 text-light-gray hover:text-dark-forest-green hover:bg-gray-50 transition-colors duration-200">
+        <ion-icon name="menu-outline" class="text-xl"></ion-icon>
+    </button>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 flex flex-col shadow-sm transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <!-- Logo Section -->
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-200">
+            <div class="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200">
+                <img src="{{ asset('logos/Icon- Brand.png') }}" alt="Growfico" class="w-full h-full object-cover object-center"/>
+            </div>
+            <div>
+                <h1 class="text-lg font-semibold text-dark-forest-green">Growfico</h1>
+                <p class="text-xs text-light-gray">Admin Dashboard</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-1">
+            {% set links = [
+                {'label': 'Dashboard', 'route': path('app_admin_dashboard'), 'icon': 'grid-outline', 'route_name': 'app_admin_dashboard'},
+                {'label': 'User Management', 'route': path('app_admin_users'), 'icon': 'people-outline', 'route_name': 'app_admin_users'},
+                {'label': 'Product Management', 'route': path('app_admin_products'), 'icon': 'pricetags-outline', 'route_name': 'app_admin_products'},
+                {'label': 'Stock Management', 'route': path('app_admin_stocks'), 'icon': 'cube-outline', 'route_name': 'app_admin_stocks'},
+            ] %}
+
+            {% for item in links %}
+                {% set is_active = app.request.get('_route') == item.route_name %}
+                
+                <a href="{{ item.route }}" 
+                    class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 
+                    {{ is_active 
+                        ? 'bg-primary-50 text-bright-green shadow-sm ring-1 ring-primary-200' 
+                        : 'text-light-gray hover:bg-gray-50 hover:text-dark-forest-green' 
+                    }}">
+                    <ion-icon name="{{ item.icon }}" 
+                        class="text-lg transition-colors duration-200
+                        {{ is_active ? 'text-bright-green' : 'text-gray-400 group-hover:text-light-gray' }}"></ion-icon>
+                    <span class="flex-1">{{ item.label }}</span>
+                    {% if is_active %}
+                        <div class="w-1.5 h-1.5 rounded-full bg-bright-green"></div>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden hidden"></div>
+
+    <!-- Main Content Area -->
+    <div class="flex flex-col flex-1 min-w-0 lg:ml-72">
+        <!-- Header -->
+        <header id="main-header" class="sticky top-0 z-30 bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <nav class="flex items-center space-x-2 text-sm text-light-gray mb-2">
+                        <a href="{{ path('app_admin_dashboard') }}" class="hover:text-bright-green transition-colors">Dashboard</a>
+                        <ion-icon name="chevron-forward" class="w-4 h-4"></ion-icon>
+                        <a href="{{ path('app_admin_products') }}" class="hover:text-bright-green transition-colors">Products</a>
+                        <ion-icon name="chevron-forward" class="w-4 h-4"></ion-icon>
+                        <span class="text-forest-green">Edit Product</span>
+                    </nav>
+                    <h2 class="text-xl font-semibold text-dark-forest-green">Edit Product</h2>
+                    <p class="text-sm text-light-gray">Update product information and settings</p>
+                </div>
+                <!-- User Profile Section -->
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200">
+                    <div class="w-8 h-8 bg-gradient-to-br from-bright-green to-primary-600 text-white flex items-center justify-center rounded-lg font-semibold text-sm">
+                        {{ user.firstName ? user.firstName|first|upper : user.email|first|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-dark-forest-green truncate">{{ user.getFullName() ?? 'Admin User' }}</p>
+                        <p class="text-xs text-light-gray truncate">{{ user.email }}</p>
+                    </div>
+                    <a href="{{ path('app_logout') }}" title="Logout" class="p-1.5 rounded-lg hover:bg-gray-200 text-light-gray hover:text-dark-forest-green transition-colors duration-200" aria-label="Logout">
+                        <ion-icon name="log-out-outline" class="text-lg"></ion-icon>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 overflow-y-auto">
+            <div class="max-w-4xl mx-auto">
+                <!-- Product Form Section -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <h3 class="text-lg font-semibold text-dark-forest-green">Product Information</h3>
+                        <p class="text-sm text-light-gray">Update the details for this product</p>
+                    </div>
+                    <div class="p-6">
+                        {{ include('product/_form.html.twig') }}
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+    // Mobile menu toggle functionality
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const sidebar = document.getElementById('sidebar');
+        const mobileOverlay = document.getElementById('mobile-overlay');
+        const mainHeader = document.getElementById('main-header');
+        
+        function toggleSidebar() {
+            sidebar.classList.toggle('-translate-x-full');
+            mobileOverlay.classList.toggle('hidden');
+            
+            if (window.innerWidth < 1024) {
+                mainHeader.classList.toggle('hidden');
+            }
+        }
+        
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            mobileOverlay.classList.add('hidden');
+            
+            if (window.innerWidth < 1024) {
+                mainHeader.classList.remove('hidden');
+            }
+        }
+        
+        mobileMenuButton.addEventListener('click', toggleSidebar);
+        mobileOverlay.addEventListener('click', closeSidebar);
+        
+        document.addEventListener('click', function(event) {
+            if (window.innerWidth < 1024 && 
+                !sidebar.contains(event.target) && 
+                !mobileMenuButton.contains(event.target)) {
+                closeSidebar();
+            }
+        });
+        
+        window.addEventListener('resize', function() {
+            if (window.innerWidth >= 1024) {
+                closeSidebar();
+                mainHeader.classList.remove('hidden');
+            }
+        });
+    });
+</script>
+{% endblock %}

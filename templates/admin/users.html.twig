@@ -1,0 +1,750 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Admin Users | Growfico{% endblock %}
+
+{% block body %}
+<div class="flex min-h-screen bg-background">
+    <!-- Mobile Menu Button -->
+    <button id="mobile-menu-button" class="lg:hidden fixed top-4 left-4 z-50 p-2 rounded-lg bg-white shadow-lg border border-gray-200 text-light-gray hover:text-dark-forest-green hover:bg-gray-50 transition-colors duration-200">
+        <ion-icon name="menu-outline" class="text-xl"></ion-icon>
+    </button>
+
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:fixed inset-y-0 left-0 z-40 w-72 bg-white border-r border-gray-200 flex flex-col shadow-sm transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
+        <!-- Logo Section -->
+        <div class="flex items-center gap-3 px-6 py-5 border-b border-gray-200">
+            <div class="w-10 h-10 rounded-xl overflow-hidden shadow-sm ring-1 ring-gray-200">
+                <img src="{{ asset('logos/Icon- Brand.png') }}" alt="Growfico" class="w-full h-full object-cover object-center"/>
+            </div>
+            <div>
+                <h1 class="text-lg font-semibold text-dark-forest-green">Growfico</h1>
+                <p class="text-xs text-light-gray">Admin Dashboard</p>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 px-4 py-6 space-y-1">
+            {% set links = [
+                {'label': 'Dashboard', 'route': path('app_admin_dashboard'), 'icon': 'grid-outline', 'route_name': 'app_admin_dashboard'},
+                {'label': 'User Management', 'route': path('app_admin_users'), 'icon': 'people-outline', 'route_name': 'app_admin_users'},
+                {'label': 'Product Management', 'route': path('app_admin_products'), 'icon': 'pricetags-outline', 'route_name': 'app_admin_products'},
+                {'label': 'Stock Management', 'route': path('app_admin_stocks'), 'icon': 'cube-outline', 'route_name': 'app_admin_stocks'},
+            ] %}
+
+            {% for item in links %}
+                {% set label_lower = item.label|lower %}
+                {% set is_active = app.request.get('_route') == item.route_name %}
+                
+                <a href="{{ item.route }}" 
+                    class="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 
+                    {{ is_active 
+                        ? 'bg-primary-50 text-bright-green shadow-sm ring-1 ring-primary-200' 
+                        : 'text-light-gray hover:bg-gray-50 hover:text-dark-forest-green' 
+                    }}">
+                    <ion-icon name="{{ item.icon }}" 
+                        class="text-lg transition-colors duration-200
+                        {{ is_active ? 'text-bright-green' : 'text-gray-400 group-hover:text-light-gray' }}"></ion-icon>
+                    <span class="flex-1">{{ item.label }}</span>
+                    {% if is_active %}
+                        <div class="w-1.5 h-1.5 rounded-full bg-bright-green"></div>
+                    {% endif %}
+                </a>
+            {% endfor %}
+        </nav>
+    </aside>
+
+    <!-- Mobile Overlay -->
+    <div id="mobile-overlay" class="fixed inset-0 bg-black bg-opacity-50 z-30 lg:hidden hidden"></div>
+
+    <!-- Main Content Area -->
+    <div class="flex flex-col flex-1 min-w-0 lg:ml-72">
+        <!-- Header -->
+        <header id="main-header" class="sticky top-0 z-30 bg-white border-b border-gray-200 px-6 py-4 shadow-sm">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-xl font-semibold text-dark-forest-green">User Management</h2>
+                    <p class="text-sm text-light-gray">Monitor, add, and edit user accounts</p>
+                </div>
+                <!-- User Profile Section -->
+                <div class="flex items-center gap-3 p-3 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors duration-200">
+                    <div class="w-8 h-8 bg-gradient-to-br from-bright-green to-primary-600 text-white flex items-center justify-center rounded-lg font-semibold text-sm">
+                        {{ user.firstName ? user.firstName|first|upper : user.email|first|upper }}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-sm font-medium text-dark-forest-green truncate">{{ user.getFullName() ?? 'Admin User' }}</p>
+                        <p class="text-xs text-light-gray truncate">{{ user.email }}</p>
+                    </div>
+                    <a href="{{ path('app_logout') }}" title="Logout" class="p-1.5 rounded-lg hover:bg-gray-200 text-light-gray hover:text-dark-forest-green transition-colors duration-200" aria-label="Logout">
+                        <ion-icon name="log-out-outline" class="text-lg"></ion-icon>
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-6 overflow-y-auto">
+            <div class="max-w-7xl mx-auto">
+                <!-- Users Management Section -->
+                <div class="bg-white rounded-2xl border border-gray-200 shadow-sm">
+                    <!-- Header with Actions -->
+                    <div class="px-6 py-4 border-b border-gray-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                            <div>
+                                <h3 class="text-lg font-semibold text-dark-forest-green">Users Management</h3>
+                                <p class="text-sm text-light-gray">Manage user accounts and permissions</p>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <!-- Search -->
+                                <div class="relative">
+                                    <input type="text" id="user-search" placeholder="Search users..." 
+                                           class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-bright-green focus:border-transparent w-64">
+                                    <ion-icon name="search-outline" class="absolute left-3 top-2.5 text-gray-400 text-lg"></ion-icon>
+                                </div>
+                                <!-- Add User Button -->
+                                <button id="add-user-btn" class="inline-flex items-center px-4 py-2 bg-bright-green text-white text-sm font-medium rounded-lg hover:bg-green-600 transition-colors duration-200">
+                                    <ion-icon name="add-outline" class="w-4 h-4 mr-2"></ion-icon>
+                                    Add User
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Users Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="users-table-body" class="bg-white divide-y divide-gray-200">
+                                {% for user in users %}
+                                <tr class="hover:bg-gray-50 user-row" data-user-id="{{ user.id }}"
+                                    data-user-name="{{ user.getFullName() }}"
+                                    data-user-email="{{ user.email }}"
+                                    data-user-phone="{{ user.phone ?? 'No phone' }}"
+                                    data-user-role="{{ 'ROLE_ADMIN' in user.roles ? 'Admin' : 'User' }}"
+                                    data-user-status="{{ user.isActive ? 'Active' : 'Inactive' }}"
+                                >
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="flex items-center">
+                                            <div class="w-10 h-10 bg-gradient-to-br from-bright-green to-primary-600 text-white flex items-center justify-center rounded-lg font-semibold text-sm">
+                                                {{ user.firstName ? user.firstName|first|upper : user.email|first|upper }}
+                                            </div>
+                                            <div class="ml-4">
+                                                <div class="text-sm font-medium text-gray-900">{{ user.getFullName() }}</div>
+                                                <div class="text-sm text-gray-500">{{ user.phone ?? 'No phone' }}</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <div class="text-sm text-gray-900">{{ user.email }}</div>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                            {% if 'ROLE_ADMIN' in user.roles %}
+                                                bg-purple-100 text-purple-800
+                                            {% else %}
+                                                bg-blue-100 text-blue-800
+                                            {% endif %}">
+                                            {% if 'ROLE_ADMIN' in user.roles %}
+                                                Admin
+                                            {% else %}
+                                                User
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    <td class="px-6 py-4 whitespace-nowrap">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                            {% if user.isActive %}
+                                                bg-green-100 text-green-800
+                                            {% else %}
+                                                bg-red-100 text-red-800
+                                            {% endif %}">
+                                            {% if user.isActive %}
+                                                Active
+                                            {% else %}
+                                                Inactive
+                                            {% endif %}
+                                        </span>
+                                    </td>
+                                    
+                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" class="text-bright-green hover:text-green-600 transition-colors duration-200 open-user-view" title="View User">
+                                                <ion-icon name="eye-outline" class="w-4 h-4"></ion-icon>
+                                            </button>
+                                            <button onclick="editUser({{ user.id }})" class="text-bright-green hover:text-green-600 transition-colors duration-200" title="Edit User">
+                                                <ion-icon name="create-outline" class="w-4 h-4"></ion-icon>
+                                            </button>
+                                            <button onclick="toggleUserStatus({{ user.id }}, {{ user.isActive ? 'false' : 'true' }})" 
+                                                    class="{% if user.isActive %}text-red-600 hover:text-red-700{% else %}text-green-600 hover:text-green-700{% endif %} transition-colors duration-200" 
+                                                    title="{% if user.isActive %}Deactivate{% else %}Activate{% endif %} User">
+                                                <ion-icon name="{% if user.isActive %}ban-outline{% else %}checkmark-circle-outline{% endif %}" class="w-4 h-4"></ion-icon>
+                                            </button>
+                                            <button onclick="deleteUser({{ user.id }})" class="text-red-600 hover:text-red-700 transition-colors duration-200" title="Delete User">
+                                                <ion-icon name="trash-outline" class="w-4 h-4"></ion-icon>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty State -->
+                    {% if users is empty %}
+                    <div class="text-center py-12">
+                        <div class="mx-auto w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mb-4">
+                            <ion-icon name="people-outline" class="w-8 h-8 text-light-gray"></ion-icon>
+                        </div>
+                        <h4 class="text-sm font-semibold text-dark-forest-green mb-2">No users found</h4>
+                        <p class="text-xs text-light-gray mb-4 max-w-sm mx-auto">
+                            Start by adding your first user to the system.
+                        </p>
+                        <button id="add-first-user-btn" class="inline-flex items-center px-4 py-2 bg-bright-green text-white text-sm font-medium rounded-lg hover:bg-green-600 transition-colors duration-200">
+                            <ion-icon name="add-outline" class="w-4 h-4 mr-2"></ion-icon>
+                            Add Your First User
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div id="user-modal" class="fixed inset-0 z-50 hidden backdrop-blur-md">
+    <div class="flex items-center justify-center min-h-screen p-4">
+        <div id="user-modal-content" class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 bg-bright-green text-white">
+                <div class="flex items-center justify-between">
+                    <h3 id="modal-title" class="text-lg font-semibold">Add User</h3>
+                    <button id="close-modal" class="text-white/80 hover:text-white transition-colors duration-200">
+                        <ion-icon name="close-outline" class="w-6 h-6"></ion-icon>
+                    </button>
+                </div>
+            </div>
+            
+            <form id="user-form" class="p-6">
+                <input type="hidden" id="user-id" name="id">
+                
+                <div class="space-y-4">
+                    <div>
+                        <label for="first-name" class="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                        <input type="text" id="first-name" name="firstName" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-green focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="last-name" class="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                        <input type="text" id="last-name" name="lastName" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-green focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                        <input type="email" id="email" name="email" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-green focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="phone" class="block text-sm font-medium text-gray-700 mb-2">Phone (Optional)</label>
+                        <input type="tel" id="phone" name="phone"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-green focus:border-transparent">
+                    </div>
+                    
+                    <div id="password-field">
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input type="password" id="password" name="password"
+                               class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-green focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="role" class="block text-sm font-medium text-gray-700 mb-2">Role</label>
+                        <select id="role" name="role" required
+                                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-bright-green focus:border-transparent">
+                            <option value="ROLE_USER">User</option>
+                            <option value="ROLE_ADMIN">Admin</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="flex items-center">
+                            <input type="checkbox" id="is-active" name="isActive" checked
+                                   class="rounded border-gray-300 text-bright-green focus:ring-bright-green">
+                            <span class="ml-2 text-sm text-gray-700">Active User</span>
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="flex items-center justify-end gap-3 mt-6 pt-4 border-t border-gray-200">
+                    <button type="button" id="cancel-btn" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors duration-200">
+                        Cancel
+                    </button>
+                    <button type="submit" id="save-btn" class="px-4 py-2 text-sm font-medium text-white bg-bright-green rounded-lg hover:bg-green-600 transition-colors duration-200">
+                        Save User
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- View User Modal -->
+<div id="user-view-modal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/40 backdrop-blur-md"></div>
+    <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full overflow-hidden">
+            <div class="px-6 py-4 bg-bright-green text-white flex items-center justify-between">
+                <h3 class="text-lg font-semibold">User Details</h3>
+                <button id="user-view-close" class="text-white/90 hover:text-white">
+                    <ion-icon name="close-outline" class="w-6 h-6"></ion-icon>
+                </button>
+            </div>
+            <div class="p-6 space-y-3">
+                <div>
+                    <p class="text-xs text-light-gray">Name</p>
+                    <p id="uv-name" class="text-sm font-medium text-dark-forest-green"></p>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-light-gray">Email</p>
+                        <p id="uv-email" class="text-sm font-medium text-dark-forest-green break-all"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-light-gray">Phone</p>
+                        <p id="uv-phone" class="text-sm font-medium text-dark-forest-green"></p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <p class="text-xs text-light-gray">Role</p>
+                        <p id="uv-role" class="text-sm font-medium text-dark-forest-green"></p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-light-gray">Status</p>
+                        <p id="uv-status" class="text-sm font-medium"></p>
+                    </div>
+                </div>
+                <div class="flex justify-end pt-4 border-t border-gray-100">
+                    <button id="user-view-close-2" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors duration-200">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Modal open animation */
+@keyframes modalIn { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.modal-animate-in { animation: modalIn 180ms ease-out; }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Mobile menu functionality
+    const mobileMenuButton = document.getElementById('mobile-menu-button');
+    const sidebar = document.getElementById('sidebar');
+    const mobileOverlay = document.getElementById('mobile-overlay');
+    const mainHeader = document.getElementById('main-header');
+    
+    function toggleSidebar() {
+        sidebar.classList.toggle('-translate-x-full');
+        mobileOverlay.classList.toggle('hidden');
+        
+        if (window.innerWidth < 1024) {
+            mainHeader.classList.toggle('hidden');
+        }
+    }
+    
+    function closeSidebar() {
+        sidebar.classList.add('-translate-x-full');
+        mobileOverlay.classList.add('hidden');
+        
+        if (window.innerWidth < 1024) {
+            mainHeader.classList.remove('hidden');
+        }
+    }
+    
+    mobileMenuButton.addEventListener('click', toggleSidebar);
+    mobileOverlay.addEventListener('click', closeSidebar);
+    
+    document.addEventListener('click', function(event) {
+        if (window.innerWidth < 1024 && 
+            !sidebar.contains(event.target) && 
+            !mobileMenuButton.contains(event.target)) {
+            closeSidebar();
+        }
+    });
+    
+    window.addEventListener('resize', function() {
+        if (window.innerWidth >= 1024) {
+            closeSidebar();
+            mainHeader.classList.remove('hidden');
+        }
+    });
+
+    // User management functionality
+    const userModal = document.getElementById('user-modal');
+    const userViewModal = document.getElementById('user-view-modal');
+    const userForm = document.getElementById('user-form');
+    const modalTitle = document.getElementById('modal-title');
+    const userIdField = document.getElementById('user-id');
+    const passwordField = document.getElementById('password-field');
+    const closeModal = document.getElementById('close-modal');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const addUserBtn = document.getElementById('add-user-btn');
+    const addFirstUserBtn = document.getElementById('add-first-user-btn');
+
+    // Open modal for adding user
+    function openAddUserModal() {
+        modalTitle.textContent = 'Add User';
+        userForm.reset();
+        userIdField.value = '';
+        passwordField.style.display = 'block';
+        document.getElementById('password').required = true;
+        userModal.classList.remove('hidden');
+        const mc = document.getElementById('user-modal-content');
+        mc.classList.remove('modal-animate-in');
+        void mc.offsetWidth; // reflow to restart animation
+        mc.classList.add('modal-animate-in');
+    }
+
+    // Open modal for editing user
+    function openEditUserModal(userId) {
+        // This would typically fetch user data via AJAX
+        // For now, we'll show the modal with placeholder data
+        modalTitle.textContent = 'Edit User';
+        userIdField.value = userId;
+        passwordField.style.display = 'none';
+        document.getElementById('password').required = false;
+        userModal.classList.remove('hidden');
+    }
+
+    // Close modal
+    function closeUserModal() {
+        userModal.classList.add('hidden');
+        userForm.reset();
+    }
+
+    // Event listeners
+    addUserBtn?.addEventListener('click', openAddUserModal);
+    addFirstUserBtn?.addEventListener('click', openAddUserModal);
+    closeModal.addEventListener('click', closeUserModal);
+    cancelBtn.addEventListener('click', closeUserModal);
+
+    // Close modal when clicking outside
+    userModal.addEventListener('click', function(e) {
+        if (e.target === userModal) {
+            closeUserModal();
+        }
+    });
+
+    // Form submission
+    userForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(userForm);
+        const userData = Object.fromEntries(formData);
+        const isEdit = !!userData.id;
+        
+        // Show loading state
+        Swal.fire({
+            title: isEdit ? 'Updating user...' : 'Creating user...',
+            text: 'Please wait',
+            icon: 'info',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            didOpen: () => {
+                Swal.showLoading();
+            }
+        });
+        
+        // Prepare data for API
+        const apiData = {
+            firstName: userData.firstName,
+            lastName: userData.lastName,
+            email: userData.email,
+            phone: userData.phone || null,
+            role: userData.role,
+            isActive: userData.isActive === 'on' || userData.isActive === true
+        };
+        
+        // Add password only if provided
+        if (userData.password) {
+            apiData.password = userData.password;
+        }
+        
+        const url = isEdit 
+            ? `/admin/users/${userData.id}/update`
+            : '/admin/users/create';
+        const method = isEdit ? 'PUT' : 'POST';
+        
+        fetch(url, {
+            method: method,
+            headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: JSON.stringify(apiData)
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                Swal.fire({
+                    title: 'Success!',
+                    text: data.message,
+                    icon: 'success',
+                    confirmButtonColor: '#03A64A'
+                }).then(() => {
+                    // Reload the page to show updated data
+                    window.location.reload();
+                });
+            } else {
+                Swal.fire({
+                    title: 'Error!',
+                    text: data.message,
+                    icon: 'error',
+                    confirmButtonColor: '#d33'
+                });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            Swal.fire({
+                title: 'Error!',
+                text: 'An error occurred while processing your request',
+                icon: 'error',
+                confirmButtonColor: '#d33'
+            });
+        });
+    });
+
+    // Search functionality is handled by admin-search.js utility
+    
+    // View user modal open
+    document.addEventListener('click', function(e) {
+        const btn = e.target.closest('.open-user-view');
+        if (!btn) return;
+        const row = btn.closest('.user-row');
+        if (!row) return;
+        const name = row.getAttribute('data-user-name');
+        const email = row.getAttribute('data-user-email');
+        const phone = row.getAttribute('data-user-phone');
+        const role = row.getAttribute('data-user-role');
+        const status = row.getAttribute('data-user-status');
+        
+        document.getElementById('uv-name').textContent = name || '';
+        document.getElementById('uv-email').textContent = email || '';
+        document.getElementById('uv-phone').textContent = phone || '';
+        document.getElementById('uv-role').textContent = role || '';
+        const statusEl = document.getElementById('uv-status');
+        statusEl.textContent = status || '';
+        statusEl.className = 'text-sm font-medium ' + ((status || '').toLowerCase() === 'active' ? 'text-green-700' : 'text-red-700');
+
+        userViewModal.classList.remove('hidden');
+        document.documentElement.style.overflow = 'hidden';
+    });
+
+    function closeUserView() {
+        userViewModal.classList.add('hidden');
+        document.documentElement.style.overflow = '';
+    }
+    document.getElementById('user-view-close').addEventListener('click', closeUserView);
+    document.getElementById('user-view-close-2').addEventListener('click', closeUserView);
+    userViewModal.addEventListener('click', function(e){ if (e.target === userViewModal) closeUserView(); });
+});
+
+// Global functions for user actions
+function editUser(userId) {
+    // Fetch user data and populate the form
+    fetch(`/admin/users/${userId}`, {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const user = data.user;
+            
+            // Populate form fields
+            document.getElementById('user-id').value = user.id;
+            document.getElementById('first-name').value = user.firstName;
+            document.getElementById('last-name').value = user.lastName;
+            document.getElementById('email').value = user.email;
+            document.getElementById('phone').value = user.phone || '';
+            document.getElementById('role').value = user.roles.includes('ROLE_ADMIN') ? 'ROLE_ADMIN' : 'ROLE_USER';
+            document.getElementById('is-active').checked = user.isActive;
+            
+            // Hide password field for editing
+            document.getElementById('password-field').style.display = 'none';
+            document.getElementById('password').required = false;
+            
+            // Show modal
+            document.getElementById('user-modal').classList.remove('hidden');
+            const mc = document.getElementById('user-modal-content');
+            mc.classList.remove('modal-animate-in');
+            void mc.offsetWidth; // reflow to restart animation
+            mc.classList.add('modal-animate-in');
+            document.getElementById('modal-title').textContent = 'Edit User';
+        } else {
+            Swal.fire({
+                title: 'Error!',
+                text: data.message,
+                icon: 'error',
+                confirmButtonColor: '#d33'
+            });
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        Swal.fire({
+            title: 'Error!',
+            text: 'Failed to load user data',
+            icon: 'error',
+            confirmButtonColor: '#d33'
+        });
+    });
+}
+
+function toggleUserStatus(userId, newStatus) {
+    const action = newStatus === 'true' ? 'activate' : 'deactivate';
+    
+    Swal.fire({
+        title: `Are you sure?`,
+        text: `This will ${action} the user account.`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#03A64A',
+        cancelButtonColor: '#d33',
+        confirmButtonText: `Yes, ${action}!`
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Show loading state
+            Swal.fire({
+                title: 'Updating...',
+                text: 'Please wait',
+                icon: 'info',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            fetch(`/admin/users/${userId}/toggle-status`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify({ isActive: newStatus === 'true' })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Success!',
+                        text: data.message,
+                        icon: 'success',
+                        confirmButtonColor: '#03A64A'
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: data.message,
+                        icon: 'error',
+                        confirmButtonColor: '#d33'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'An error occurred while updating user status',
+                    icon: 'error',
+                    confirmButtonColor: '#d33'
+                });
+            });
+        }
+    });
+}
+
+function deleteUser(userId) {
+    Swal.fire({
+        title: 'Are you sure?',
+        text: "You won't be able to revert this!",
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#3085d6',
+        confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+        if (result.isConfirmed) {
+            // Show loading state
+            Swal.fire({
+                title: 'Deleting...',
+                text: 'Please wait',
+                icon: 'info',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            fetch(`/admin/users/${userId}/delete`, {
+                method: 'DELETE',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest'
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    Swal.fire({
+                        title: 'Deleted!',
+                        text: data.message,
+                        icon: 'success',
+                        confirmButtonColor: '#03A64A'
+                    }).then(() => {
+                        window.location.reload();
+                    });
+                } else {
+                    Swal.fire({
+                        title: 'Error!',
+                        text: data.message,
+                        icon: 'error',
+                        confirmButtonColor: '#d33'
+                    });
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'An error occurred while deleting user',
+                    icon: 'error',
+                    confirmButtonColor: '#d33'
+                });
+            });
+        }
+    });
+}
+</script>
+{% endblock %}
